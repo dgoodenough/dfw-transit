@@ -8,7 +8,7 @@ are the access rules its door-to-door trips use (dfwt/tripplan.py).
 import json
 import os
 
-from . import bundle, config, demand, layers, schematic, tripplan
+from . import bundle, config, demand, growth, layers, schematic, tripplan
 from .graph import YearGraph
 
 TEMPLATE = os.path.join(os.path.dirname(__file__), "templates", "map.html")
@@ -158,13 +158,38 @@ def _site_text(html, site):
     return html
 
 
-def write(nets, evals, out_path, site=None):
+def growth_switch(html, best=False):
+    """DFW's page with the Growth switch under the plan menu: two links, between docs/map.html and the best case's
+    docs/map-best.html (tools/build_best_case.py), that keep the plan, year and trip. Texas Transit's metro maps have the same."""
+    cfg = config.load()
+    base = float(demand.Zones(cfg).pop.sum()) / 1e6
+    mid, top = (base * growth.interp(t, 2100) for t in (cfg["growth"]["regional_pop"], cfg["growth"]["alt"]["best_pop"]))
+    note = (f"Best case: after 2060 the counties keep growing on their own trend, to {top:.1f} million people in 2100 instead of "
+            f"{mid:.1f} million. Same lines and opening years." if best else
+            f"The plan's growth: {mid:.1f} million people in 2100. Best case: {top:.1f} million.")
+    links = "".join(f'<a href="{page}"{cur}>{label}</a>' for page, label, cur in
+                    (("map.html", "Plan's growth", "" if best else ' aria-current="true"'),
+                     ("map-best.html", "Best case", ' aria-current="true"' if best else "")))
+    css = ("#growth{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;align-self:flex-start}"
+           "#growth a{padding:6px 12px;font-size:.84rem;font-weight:600;color:var(--sub);text-decoration:none}"
+           "#growth a[aria-current]{background:var(--ink);color:var(--panel)}")
+    block = (f'<div class="stack" data-growth>\n    <nav id="growth" aria-label="Growth">{links}</nav>\n    <div class="hint">{note}</div>\n  </div>\n  '
+             "<script>document.getElementById('growth').addEventListener('click', e => { const a = e.target.closest('a'); "
+             "if (a) a.href = a.href.split('#')[0] + location.hash; });</script>\n  ")
+    at = '<div class="row">\n    <span id="year">'
+    if html.count(at) != 1 or "data-growth" in html:
+        raise ValueError("the map template's year row moved: growth_switch can't place itself")
+    return html.replace("</style>", css + "\n</style>", 1).replace(at, block + at)
+
+
+def write(nets, evals, out_path, site=None, best=False):
     """The map page. `site` (another region; None for DFW): {"title", "short" (name in messages), "sub" (header
     line), "center" (lat, lon), "zoom", "geo_box" [lon0, lat0, lon1, lat1], "zones" (a demand.Zones: the trip
     planner's feeder zones and the data layers), "regions" ({key: label} for the Lines panel) and "region_of"
     (fn(stations, stop_ids) -> key), "labels" ({scenario key: label}), "start_year" (the year it opens on), "cities" ([(name, lat, lon)] for the
     diagram), "waterways" (a geojson path, "" for none), "layers_dir" and "layers_url" (where the data layers
-    go and how the page finds them), "back_href" / "back_text" (the header link)}."""
+    go and how the page finds them), "back_href" / "back_text" (the header link)}. `best`: DFW's best-case page, its data
+    layers in layers-best/."""
     site = site or {}
     cfg = next(iter(nets.values())).cfg
     geoms, gidx = [], {}
@@ -256,11 +281,18 @@ def write(nets, evals, out_path, site=None):
     finally:
         schematic.CITIES, schematic.WATERWAYS = old
     # data layers (dfwt/layers.py): per-area numbers by year, in scripts the page loads on demand
-    data["layers"] = layers.write(zones, evals, site.get("layers_dir") or os.path.join(os.path.dirname(out_path), "layers"))
+    data["layers"] = layers.write(zones, evals, site.get("layers_dir") or os.path.join(os.path.dirname(out_path), "layers-best" if best else "layers"))
     with open(TEMPLATE, encoding="utf-8") as f:
         html = f.read()
     if site:
         html = _site_text(html, site)
+    else:
+        html = growth_switch(html, best)
+        if best:
+            for a in DFW_TEXT["layers"][:2]:
+                if a not in html:
+                    raise ValueError(f"the map template changed: {a!r}")
+                html = html.replace(a, a.replace("layers/", "layers-best/"))
     css, js = (open(p, encoding="utf-8").read() for p in SCHEM_FILES)
     html = html.replace("<!--__SCHEMATIC__-->", f"<style>\n{css}</style>\n<script>\n{js}</script>")
     html = html.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))

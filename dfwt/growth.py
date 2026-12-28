@@ -23,7 +23,7 @@ The zones (2020 block groups) are the base. For a given network and year:
 4. Congestion: peak drive times (the moving part, not the terminal time) grow by
    `per_decade` from `base_year`, capped at `cap`.
 
-`growth.case` picks the regional trajectory: "mid" (default), or "low"/"high"
+`growth.case` picks the regional trajectory: "mid" (default), or "low"/"high"/"best"
 from growth.alt (jobs follow population in proportion unless alt has a jobs table).
 `growth.spatial` picks where it lands: "even" (default: every zone by the regional
 multiplier) or "county" (growth.alt.county_weights: each zone's growth scaled by its

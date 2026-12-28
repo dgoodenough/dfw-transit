@@ -28,7 +28,7 @@ def main():
     nets = {k: Network.load(None if k == "plan" else k) for k in data["scen"]}
     data["schem"] = schematic.build(nets, cache="--cached" in sys.argv)
     with open(webmap.TEMPLATE, encoding="utf-8") as f:
-        html = f.read()
+        html = webmap.growth_switch(f.read())
     css, js = (open(p, encoding="utf-8").read() for p in webmap.SCHEM_FILES)
     html = html.replace("<!--__SCHEMATIC__-->", f"<style>\n{css}</style>\n<script>\n{js}</script>")
     html = html.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
