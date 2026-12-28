@@ -1,13 +1,10 @@
 line_id,name,mode,status,color,headway_min,notes
 XP01,SH-114 Line,metro,proposed,#7cb342,,"Expansion lever: Farmers Branch - Las Colinas - DFW north - Grapevine - Southlake - Westlake - Trophy Club - Roanoke, light metro in the LBJ/SH-114 freeway corridor (beside TEXRail through Grapevine)"
-XP02,Coppell-Lewisville BRT,brt,proposed,#00838f,,Expansion lever: Cypress Waters - Coppell business parks - Vista Ridge - Old Town Lewisville
 XP05,Stemmons-Brookhollow BRT,brt,proposed,#00838f,,"Expansion lever: Victory - Market Center - Inwood/Love Field - Brookhollow - Regal Row - Northwest Hwy - Royal/Luna - Valwood, the Stemmons/I-35E job corridor"
 XP06,Dallas Parkway BRT,brt,proposed,#00838f,,"Expansion lever: Legacy West - Stonebriar - The Star - Frisco Station, the Dallas Parkway office corridor"
 XB01,Northwest Highway BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB02,Buckner Boulevard BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB03,Illinois-Lake June BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB06,Hampton-Westmoreland BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB07,Kiest-Ledbetter BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB09,Garland Broadway BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB11,Park Boulevard BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB12,Coit Road BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
@@ -15,31 +12,18 @@ XB13,Preston Road BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (
 XB14,Spring Creek-Legacy BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB15,Frisco Main-Eldorado BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB16,McKinney Lake Forest BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB17,Independence Parkway BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB19,Flower Mound-Lewisville BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB20,Denton UNT-TWU BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB21,Hurst-Euless-Bedford BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB24,Cooper Street BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB25,Pioneer Parkway BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB26,Collins-Center BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
 XB27,Hulen-Altamesa BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB28,Beach Street-Keller BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB29,North Fort Worth-Alliance BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB31,DeSoto-Lancaster BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid (dedicated lanes)
-XB32,Josey Lane BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
 XB33,Denton-Corinth BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
 XB34,Shiloh Road BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
-XB35,Lewisville Main Street BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
-XB37,Burleson-Crowley BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
-XB38,Mid-Cities Boulevard BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
-XB39,West Frisco BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
 XB40,McKinney Virginia Parkway BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
 XB41,Watauga-Keller BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
 XB42,Denton Tap BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
-XB44,Sachse-Wylie BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
 XB45,Matlock-Mansfield BRT,brt,proposed,#00838f,,Expansion lever: arterial BRT grid phase 2
-E40,Weatherford Line,commuter,proposed,#a1887f,30,"Regional rail to Parker County on the UP Baird Subdivision. Long-range reserve (2.9 trips per $M in the 2026 review), built late for a complete network."
-E41,Greenville Line,commuter,proposed,#c2185b,30,"Regional rail to Rockwall and Hunt County on the Dallas, Garland & Northeastern from the Blue Line at Downtown Rowlett. Greenville is outside the model's zones (Hunt County), so its riders are understated."
 XE01,I-35E Express,brt,proposed,#8d6e63,7.5,"Express bus in I-35E's managed lanes: Waxahachie - Red Oak - Belt Line (Lancaster/DeSoto) - Zang / Illinois (Oak Cliff) - Union Station. Review 2 (residents): Ellis County gets a frequent link decades before regional rail. Every 7.5 min (review 3, R6)."
 XE02,Mesquite Express,brt,proposed,#a1887f,15,"Express bus on I-30: downtown Mesquite (Main / Galloway) - Town East - downtown Dallas (Pearl/Arts District), until the Las Colinas-Mesquite Line reaches Main / Galloway. Every city over 150,000 served by about 2040."
 XE03,McKinney Express,brt,proposed,#bcaaa4,15,"Express bus on US-75: McKinney - Allen - the Red and Orange lines at Parker Road, until the Red Line reaches McKinney. Every city over 150,000 served by about 2040. Reaches US-75 from downtown on McDonald Street (SH-5) and Spur 399, timed at street speed there."

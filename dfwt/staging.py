@@ -642,7 +642,8 @@ def _deadlines(net, rows):
         pnames = {k: v.name for k, v in plan.stations.items()}
         for r in plan.stage_rows:   # the stages that reach a core (metro, BRT, streetcar)
             ln = plan.host_line(r["line_id"])
-            if ln is None or ln.mode == "commuter" or r["kind"] == "via":
+            if ln is None or ln.mode == "commuter" or r["kind"] == "via" \
+                    or r["line_id"] in (sc.get("core_by_plan_except") or []):   # left to its value
                 continue
             try:
                 a, b = sorted(resolve_on(plan, ln, r[c], pnames) for c in ("from_stop", "to_stop"))
@@ -681,7 +682,9 @@ def _fair_order(net, rows, idx, value, oc, deadline, per_year):
     budget reaching it). With fair_share.band_years, a county whose share of the capital committed
     over the last band_years of budget falls below band_low x its population share goes next
     with its best line, whatever that line costs (review 3, R3: deadline stages fill the early
-    decades, and Collin had nothing until 2040)."""
+    decades, and Collin had nothing until 2040). With fair_share.skip_above, lines worth at least that
+    many trips per $M go first, in value order, whatever their county has had (reports/DEEP_REVIEW.md,
+    item 4: Arlington's BRT, among the best lines in the plan, waited until the 2070s for its turn)."""
     fs = net.cfg["staging"].get("fair_share") or {}
     by_line = collections.defaultdict(list)
     for i in idx:
@@ -732,7 +735,12 @@ def _fair_order(net, rows, idx, value, oc, deadline, per_year):
                 for c, v in ws.items():
                     got[c] += v
         return got, min(total, band)
-    left = list(lines)
+    top = [l for l in lines if fs.get("skip_above") and value.get(l, 0.0) >= fs["skip_above"]]
+    for l in top:
+        order += by_line[l]
+        for i in by_line[l]:
+            commit(line_w[l], cost[i])
+    left = [l for l in lines if l not in top]
     while left:
         while k < len(dl) and dl[k][0] <= ex + total / per_year:   # deadline stages, about when they're funded
             commit(dl[k][2], dl[k][1])

@@ -34,28 +34,38 @@ CONNECTIONS = [
      "The SH-114 Line ties the region's second job center to the airport and Grapevine."),
     ("Frisco Main St", "Pearl/Arts District", "Frisco to downtown Dallas",
      "BRT on Dallas Parkway and Preston Road comes first; DNT East rail reaches Frisco Main St in {year}."),
-    ("Stockyards Main", "Magnolia / 8th Avenue", "The Stockyards to Magnolia Avenue",
-     "FW Orange, the first of Fort Worth's own metro lines ({year}), from the Stockyards through downtown to the Near Southside."),
+    ("Stockyards Main", "S Main", "The Stockyards to South Main",
+     "FW Orange ({year}), from the Stockyards through Panther Island and downtown to the Near Southside."),
     ("Bishop Arts District", "Deep Ellum", "Bishop Arts to Deep Ellum",
      "Jefferson Boulevard BRT from 2030 and the Green Line: two of Dallas's night-out districts, with late-night service to about 2 a.m."),
     ("Union Station", "Fort Worth Central", "Downtown Dallas to downtown Fort Worth",
-     "No high-speed link is planned between the two downtowns: TRE trains, faster and more often, and the I-30 / FW Blue Line through Arlington."),
+     "TRE trains, faster and more often, and the I-30 / FW Blue Line through Arlington. A separate statewide plan adds a high-speed link between the two downtowns late in the century; this plan does not count on it."),
 ]
 
 
 # The range (review 3, R1 and R4): 2100 trips on three growth cases, for the plan, the current
-# track, and the current track with the plan's access and parking policies (so the page can say
-# what the network does and what policy does).
+# track, the current track with the plan's access and parking policies, and the plan's lines with
+# none of its policies (so the page can say what the network does and what policy does, from
+# both sides). Without its policies the plan also keeps the budget plan's station-area growth.
 GROWTH_CASES = {"mid": {}, "county": {"spatial": "county"}, "low": {"case": "low"}}
 POLICY_KEYS = ("access", "ridership")
 
 
-def _variant(scen, growth=None, policy_from=None):
+def _variant(scen, growth=None, policy_from=None, growth_from=None):
+    """A scenario's config and network with other growth settings, the access and parking policies of
+    `policy_from` ("plan" for none beyond today's) and the station-area growth of `growth_from`."""
     cfg = config.load(scenario=scen)
     if policy_from:
-        pol = config.load(scenario=policy_from)
+        pol = config.load(scenario=None if policy_from == "plan" else policy_from)
         for k in POLICY_KEYS:
             cfg[k] = copy.deepcopy(pol[k])
+    if growth_from:
+        base = config.load(scenario=None if growth_from == "plan" else growth_from)
+        for k in ("tod", "capture"):
+            if k in base["growth"]:
+                cfg["growth"][k] = copy.deepcopy(base["growth"][k])
+            else:
+                cfg["growth"].pop(k, None)
     cfg["growth"].update(growth or {})
     return cfg, Network.load(scen, cfg=cfg)
 
@@ -197,11 +207,11 @@ def compute(log=print):
     for case, gr in GROWTH_CASES.items():
         rng[case] = {}
         for key, scen, pol in (("pr", "two_million", None), ("ct", "current_track", None),
-                               ("ct_policy", "current_track", "two_million")):
+                               ("ct_policy", "current_track", "two_million"), ("pr_nopolicy", "two_million", "plan")):
             if case == "mid" and not pol:
                 rng[case][key] = runs[(scen, 2100)]["trips"]
                 continue
-            cfg, n = _variant(scen, gr, pol)
+            cfg, n = _variant(scen, gr, pol, growth_from=pol if key == "pr_nopolicy" else None)
             rng[case][key] = run_year(Context(cfg), n, 2100, want_loads=False)["daily_trips"]
             if log:
                 log(f"  story: range {case} {key} 2100: {rng[case][key]:,.0f}")

@@ -88,6 +88,24 @@ Known and listed in `reports/KNOWN_ISSUES.md`: riders on shared track wait for o
 - The published ranges reproduce exactly: 1.65M with county growth, 1.18M with slow growth.
 - Operating cost, uncertainty and the plan's speculative status are stated on the page.
 
+## After the review: four more counties
+
+Cooke, Grayson, Montague and Hunt were added to the model (207 block groups, 297,000 people, 137,000 more commutes) and the six outer
+rail lines measured again in the old 81-line plan. Daily trips per $1M in 2100 (the middle line scores 4.6):
+
+| Line | Nine counties | Thirteen counties |
+|---|---|---|
+| Sherman | 0.97 | 0.99 |
+| Greenville | 0.54 | 0.69 |
+| Weatherford | 0.61 | 0.61 |
+| Gainesville | 0.34 | 0.38 |
+| Bowie | 0.34 | 0.35 (0.38 with Wise County, below) |
+| Ennis | 0.25 | 0.25 |
+
+They stay out. The review missed a fifth county: the Bowie line's other outer stop, Decatur, is in Wise County, which the model still
+leaves out. Adding Wise as a test made no real difference. All six were tested with the same growth rate as the rest of the
+region, which is generous: on their own 2010-2020 trends these counties would grow far less.
+
 ## Not checked
 
 Street-level alignments, whether stations are buildable, outside figures quoted in the story, and map backgrounds (blocked here).

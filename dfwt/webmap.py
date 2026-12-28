@@ -149,10 +149,8 @@ def _site_text(html, site):
            (DFW_TEXT["layers"][0], f"loadScript('{lay}zones.js')"),
            (DFW_TEXT["layers"][1], f"loadScript(`{lay}${{key}}.js`)"),
            (DFW_TEXT["layers"][2], f"beside the map, in {lay})")]
-    if site.get("start_year"):   # the year the page opens on (DFW's opens on its first); the nearest model year
-        rep.append(("let scenKey = D.order[0], yi = 0,",
-                    f"let scenKey = D.order[0], yi = Math.max(0, D.years.findIndex(y => y >= {int(site['start_year'])})),"))
-        rep.append(("$('slider').max = D.years.length - 1;", "$('slider').max = D.years.length - 1; $('slider').value = yi;"))
+    if site.get("start_year"):   # the year the page opens on (2050 if not given); the nearest model year
+        rep.append(("const START_YEAR = 2050;", f"const START_YEAR = {int(site['start_year'])};"))
     for a, b in rep:
         if a not in html:
             raise ValueError(f"template changed: {a[:60]!r} not found")
@@ -195,7 +193,7 @@ def write(nets, evals, out_path, site=None):
                 "id": ln.id, "name": ln.name, "mode": ln.mode, "color": ln.color, "status": ln.status,
                 "notes": ln.notes, "first": ln.first_year, "km": round(ln.km, 1),
                 "cost": m.get("cost_musd", 0), "value": m.get("value_per_musd", ""),
-                "load": m.get("peak_hour_load", 0),
+                "load": m.get("peak_hour_load", 0), "full": m.get("capacity_used_pct", ""),   # % full at its busiest point, last year
                 "segs": [[s.year, round(s.km, 2)] for s in ln.segments], **line_extras(net, ln, site.get("region_of")),
             })
         # drawn geometry: shared-track pieces, each with its lines in side-by-side order
@@ -239,9 +237,10 @@ def write(nets, evals, out_path, site=None):
             "build": cfg["staging"]["construction_years"],
             "modes": {m: v["label"] for m, v in cfg["modes"].items()}, "regions": site.get("regions", REGIONS),
             # "What it means for you": the costed service day; feeder buses are in the operating cost
-            # when the model prices them (operating.feeder_usd_per_boarding)
+            # when the model prices them (operating.feeder_usd_per_bus_hour)
             "operating": {**{k: cfg["operating"][k] for k in ("span_hours", "days_per_year")},
-                          "feeder": bool(cfg["operating"].get("feeder_usd_per_boarding")),
+                          "feeder": bool(cfg["operating"].get("feeder_usd_per_boarding") or cfg["operating"].get("feeder_usd_per_bus_hour")),
+                          "allBuses": bool(cfg["operating"].get("feeder_usd_per_bus_hour")),   # the whole local bus grid, today's included
                           "late": {k: v for k, v in (cfg["operating"].get("late_night") or {}).items() if not k.startswith("_")}},
             "geoms": geoms, "stations": stations, "scen": scen,
             "zones": tripplan.zone_points(zones) if feeds else [],

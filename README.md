@@ -137,9 +137,8 @@ led to thirteen steps, and v2 implements the ones the data supports
 | Operating cost, 2100 (per year: trains, buses, feeder buses, late-night service) | $2.6B | $2.7B | **$4.9B** |
 | Validation: errors / islands | 1 / 10 | 0 / 0 | 0 / 0 |
 
-The **2 million riders** scenario adds an arterial BRT grid on real streets (10 weak corridors left out), an SH-114 metro, job-campus BRT and
-infill stations, the D2 subway downtown, the Red Line on to McKinney, regional rail to Weatherford, Greenville and Cleburne by the
-2090s, through-running regional rail, frequent service, 15-minute feeder buses, bike and walk access, moderate upzoning with 20% of
+The **2 million riders** scenario adds an arterial BRT grid on real streets (the weak corridors left out), an SH-114 metro, job-campus BRT and
+infill stations, the D2 subway downtown, the Red Line on to McKinney, regional rail to Cleburne, through-running regional rail, frequent service, 15-minute feeder buses, bike and walk access, moderate upzoning with 20% of
 growth steered to station areas, and parking pricing (downtown prices double by 2050, $5/day at the densest job centers). With the
 2026 review's more realistic model (a 5-minute transfer penalty, faster driving on long trips, slower BRT, operating cost per
 train-hour) and the real 2022 commute flows (LODES), it falls short of 2 million: **about 1.9M daily trips in 2100 on the mid growth path, 1.65M if growth follows
@@ -213,7 +212,7 @@ python -m dfwt trip "Midlothian" "Union Station" --year 2050
 python -m unittest discover -s tests
 ```
 
-The model: 4,276 census block groups (2020 population, 2022 LODES jobs) as
+The model: 4,483 census block groups in thirteen counties (2020 population, 2022 LODES jobs) as
 zones. Walk or park-and-ride to stations, wait half the headway, and ride at
 speeds that depend on stop spacing. A transfer costs 5 minutes. Each trip is
 compared with a peak-hour drive whose speed rises with distance (local streets, then

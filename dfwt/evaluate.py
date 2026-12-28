@@ -114,6 +114,7 @@ def run_year(ctx, net, year, want_loads=True, inputs=None):
     res = demand.evaluate(z, od, net, g, commute_cfg(ctx.cfg), want_loads=want_loads)
     res["graph"] = g
     res["pop"], res["jobs"] = float(z.pop.sum()), float(z.jobs.sum())
+    res["feeder_bus_hours"] = feeder_bus_hours(ctx.cfg, z, year)
     near = growth.near_stations(z, net, year, 800)
     res["pop_800m"], res["jobs_800m"] = float(z.pop[near].sum()), float(z.jobs[near].sum())
     res["capture"] = getattr(z, "capture", {})
@@ -222,12 +223,33 @@ def calibrate_nonwork(ctx, net, log=None, tol=0.005):
     return nw["commute_asc"], nw["asc"]
 
 
+def feeder_bus_hours(cfg, z, year):
+    """Bus-hours a year of the local bus grid the model assumes in `year` (access.feeder): routes
+    operating.feeder_route_km apart, both ways across, over the land of the areas dense enough to
+    be served (grown zones `z`), each direction at the feeder headway. 0 with no grid."""
+    oc, fd = cfg.get("operating") or {}, cfg["access"].get("feeder") or {}
+    hw = demand.feeder_headway(cfg, year)
+    if not hw or not oc.get("feeder_route_km"):
+        return 0.0
+    dens = demand.activity_density(z)
+    # a zone's land: its walkable cells, but no more than its people and jobs would fill at the
+    # density around it (large rural zones are mostly empty)
+    km2 = np.minimum(growth.walksheds(z).cells * growth.Walksheds.CELL_KM ** 2, (z.pop + z.jobs) / np.maximum(dens, 1.0))
+    area = float(km2[dens >= fd["min_density_per_km2"]].sum())
+    route_km = area * 2 / oc["feeder_route_km"]
+    return 2 * route_km / fd["speed_kmh"] * (60 / hw) * oc["span_hours"] * oc["layover"] * oc["days_per_year"]
+
+
 def feeder_opex_musd(cfg, r, year):
-    """Feeder buses' operating cost ($M/yr): their daily boardings x cost per boarding x days,
-    plus late-night feeders (operating.late_night) as a share of that."""
+    """Local buses' operating cost ($M/yr): the bus-hours of the grid the model assumes x cost
+    per bus hour (a bus costs the same however many ride it), plus late-night feeders
+    (operating.late_night) as a share of that. With operating.feeder_usd_per_boarding instead,
+    their daily boardings x cost per boarding x days."""
     oc = cfg.get("operating") or {}
     late = oc.get("late_night") or {}
     owl = late.get("feeder_share", 0.0) if year >= late.get("from_year", 9999) else 0.0
+    if oc.get("feeder_usd_per_bus_hour"):
+        return r.get("feeder_bus_hours", 0.0) * oc["feeder_usd_per_bus_hour"] / 1e6 * (1 + owl)
     return r.get("feeder_boardings", 0.0) * oc.get("feeder_usd_per_boarding", 0.0) * oc.get("days_per_year", 0) / 1e6 * (1 + owl)
 
 
@@ -449,6 +471,7 @@ def evaluate(ctx, net, line_values=True, log=print, procs=None):
         row = {"year": y, "stations": r["n_st"], "lines": r["n_lines"],
                "km_metro": round(km["metro"]), "km_brt": round(km["brt"]), "km_commuter": round(km["commuter"]),
                "capex_busd": round(capex / 1000, 1),
+               "opex_buses_busd": round(feeder_opex_musd(cfg, r, y) / 1000, 2),   # local buses, today's included
                "opex_busd_per_year": round((sum(net.opex_musd(y).values()) + feeder_opex_musd(cfg, r, y)) / 1000, 2),
                "spent_busd": round(sum(v for yy, v in spend.items() if yy <= y) / 1000, 1),
                "budget_busd": round(per_year * (y - cfg["existing_year"]) / 1000, 1),

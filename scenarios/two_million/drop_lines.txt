@@ -11,3 +11,24 @@ XB30  # Seminary-Wichita BRT
 XB36  # Southwest Arlington BRT
 XB43  # West Dallas-Irving BRT
 E36   # Waxahachie Line (a plan line: drop_line in edits.csv; review 3, R6)
+# Deep review, December 2026 (reports/DEEP_REVIEW.md, item 1): together 0.1% of 2100's trips for 18% of the money.
+E35   # Ennis Line (a plan line: drop_line in edits.csv)
+E31   # Bowie Line (a plan line: drop_line in edits.csv)
+E32   # Gainesville Line (a plan line: drop_line in edits.csv)
+E33   # Sherman Line (a plan line: drop_line in edits.csv)
+XB07  # Kiest-Ledbetter BRT
+XB03  # Illinois-Lake June BRT
+E02   # Riverside-Forest Hill BRT (a plan line: drop_line in edits.csv)
+XB29  # North Fort Worth-Alliance BRT
+XB35  # Lewisville Main Street BRT
+XB19  # Flower Mound-Lewisville BRT
+XB44  # Sachse-Wylie BRT
+XB32  # Josey Lane BRT
+XB37  # Burleson-Crowley BRT
+XB38  # Mid-Cities Boulevard BRT
+XB31  # DeSoto-Lancaster BRT
+XB17  # Independence Parkway BRT
+XB39  # West Frisco BRT
+XP02  # Coppell-Lewisville BRT
+XB28  # Beach Street-Keller BRT
+F03   # FW Orange (a plan line: drop_line in edits.csv); FW Pink runs on its trunk and FW Purple on its branch

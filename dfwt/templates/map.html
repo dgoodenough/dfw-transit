@@ -47,11 +47,14 @@ summary{cursor:pointer;font-weight:600;font-size:.9rem}
 .grp.mode{color:var(--ink);font-size:.74rem;margin-top:12px;padding-top:8px;border-top:1px solid var(--rule)}.grp.mode:first-child{margin-top:4px;padding-top:0;border-top:0}
 .grp.region{margin:6px 0 2px 14px;text-transform:none;letter-spacing:0;font-size:.78rem}
 .li{margin-left:14px}
-.li{display:grid;grid-template-columns:16px 22px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.84rem;padding:2px 0}
-.li input,.grp input{margin:0}
+.li{display:grid;grid-template-columns:20px 22px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.84rem;padding:2px 0}
+.li input,.grp input{margin:0;width:18px;height:18px}
+.li .nm,.strip .nm{min-height:24px}.strip .b{min-height:24px}.strip .xs,.strip .walk{gap:4px}.grp{min-height:24px}.opts label,.lo,summary{min-height:24px}.opts input,.lo input{width:18px;height:18px}
+#trip .clear,a.sub{min-height:24px;line-height:24px}
 .sw{height:4px;border-radius:2px}
 .li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .li .nm:hover{text-decoration:underline}
+.li .fl{display:inline-block;font-size:.7rem;font-weight:600;border-radius:3px;padding:0 4px;margin-right:5px;background:var(--chip);color:var(--sub)}.li .fl.over{background:var(--bad);color:var(--panel)}.li .fl.hi{color:var(--bad)}.li .fl.lo{font-weight:500;color:var(--muted)}
 .li .yr{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.76rem}
 .li.future{opacity:.62}
 .foryou{font-size:.84rem;line-height:1.45;margin-top:6px}.foryou p{margin:0 0 6px}.foryou b{font-weight:600}
@@ -105,7 +108,7 @@ a{color:var(--accent)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-tooltip,.leaflet-bar a,.leaflet-control-layers{background:var(--panel);color:var(--ink);border-color:var(--rule)}
 .leaflet-tooltip-top:before{border-top-color:var(--panel)}
 #trip .clear{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:.8rem;text-decoration:underline}
-@media (pointer:coarse){.li{padding:6px 0}.li input,.grp input{width:20px;height:20px}}
+@media (pointer:coarse){.li{padding:6px 0;grid-template-columns:26px 22px minmax(0,1fr) auto}.li input,.grp input,.opts input,.lo input{width:24px;height:24px}.lo{grid-template-columns:26px minmax(0,1fr)}.li .nm,.strip .nm,.opts label{min-height:32px}.strip .b{min-height:28px;padding:3px 9px}.opts{gap:6px 14px}.leaflet-control-attribution a{display:inline-block;line-height:24px}}
 @media (max-width:640px){
   #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-height:52%;border-radius:12px 12px 0 0;
     padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}
@@ -144,7 +147,7 @@ ol.strip li{display:grid;grid-template-columns:28px var(--dw) minmax(0,1fr);min-
 .lkey{border-top:1px solid var(--rule);margin-top:10px;padding-top:8px;font-size:.74rem;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
 .lkey svg{width:34px;height:22px}
 .layerOpts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.lo{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:start;font-size:.86rem;cursor:pointer}
+.lo{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:start;font-size:.86rem;cursor:pointer}
 .lo input{margin:2px 0 0}.lo b{font-weight:600}.lo .hint{display:block;font-size:.76rem;line-height:1.35}
 .lo:has(input:disabled){opacity:.5;cursor:default}
 </style>
@@ -197,7 +200,7 @@ ol.strip li{display:grid;grid-template-columns:28px var(--dw) minmax(0,1fr);min-
   <details>
     <summary>Lines</summary>
     <div class="row" style="margin-top:6px"><button type="button" id="allOn">Show all</button><button type="button" id="allOff">Hide all</button></div>
-    <div class="hint" style="margin-top:6px">Year it opens (“today” if it runs now) · daily trips it adds per $1M of its capital cost (the trips lost if it were removed, ÷ cost; higher is better value).</div>
+    <div class="hint" style="margin-top:6px">Year it opens (“today” if it runs now) · daily trips it adds per $1M of its capital cost (the trips lost if it were removed, ÷ cost; higher is better value). Lines over 85% or under 10% full at their busiest point in 2100 say so.</div>
     <div class="lines" id="lines"></div>
   </details>
   <div id="lineHead"></div>
@@ -243,11 +246,13 @@ const $ = id => document.getElementById(id);
 const fmt = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n.toLocaleString();
 // one format for every count on the panel: 1.25M, 77k, 1,752
 const big = n => n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : fmt(Math.round(n));
-let scenKey = D.order[0], yi = 0, hidden = new Set(), pick = [];
+// the year the page opens on (the first model year from it on): the plan half built, not today's lines
+const START_YEAR = 2050;
+let scenKey = D.order[0], yi = Math.max(0, D.years.findIndex(y => y >= START_YEAR)), hidden = new Set(), pick = [];
 let S = D.scen[scenKey];
 
 for (const k of D.order) { const o = document.createElement('option'); o.value = k; o.textContent = D.scen[k].label; $('scen').append(o); }
-$('slider').max = D.years.length - 1;
+$('slider').max = D.years.length - 1; $('slider').value = yi;
 
 // Colour guard: a line colour too close to the page background (a pale yellow on
 // the light theme, a deep purple on the dark one) is darkened or lightened just
@@ -778,7 +783,7 @@ function lineView() {
     : `Ran until ${D.years[D.years.indexOf(R.last) + 1] || R.last}`;
   $('lineHead').innerHTML = `<button type="button" class="back">← Lines</button>` +
     `<div class="lhd"><span class="bar" style="background:${lc}"></span><div><div class="mode">${esc(D.modes[ln.mode] || ln.mode)}</div><h2>${esc(ln.name)}</h2></div></div>` +
-    `<div class="lfacts"><b>${ends[0]} – ${ends[1]}</b><br>${facts}</div>` + (ln.notes ? `<div class="hint" style="margin-top:4px">${esc(ln.notes)}</div>` : '');
+    `<div class="lfacts"><b>${ends[0]} – ${ends[1]}</b><br>${facts}${fullText(ln)}</div>` + (ln.notes ? `<div class="hint" style="margin-top:4px">${esc(ln.notes)}</div>` : '');
   const body = $('lineBody');
   body.style.setProperty('--dw', DW + 'px');
   body.innerHTML = h;
@@ -990,8 +995,8 @@ function intervalSummary(Y, prevY, state) {
   $('interval').innerHTML = `<b>${span}</b>` + (opened.length ? opened.sort((a, b) => b[1] - a[1]).map(row).join('') : '<div class="none">Nothing new</div>') +
     (building.length ? `<b style="display:block;margin-top:6px">Under construction</b>` + building.sort((a, b) => a[2] - b[2]).map(row).join('') : '');
 }
-// what the operating cost covers (feeder buses since the model prices them per boarding)
-const runWhat = () => (D.operating || {}).feeder ? 'the rail, BRT and feeder buses' : 'the rail and BRT';
+// what the operating cost covers (local buses where the model prices the grid it assumes)
+const runWhat = () => (D.operating || {}).allBuses ? 'the trains, BRT and all local buses' : (D.operating || {}).feeder ? 'the rail, BRT and feeder buses' : 'the rail and BRT';
 function metrics() {
   const Y = D.years[yi], m = S.metrics.find(r => r.year === Y);
   // compare with the budget-constrained plan (or, for the plan itself, with v1)
@@ -1002,14 +1007,11 @@ function metrics() {
   const d = (k, unit = '') => { if (!base) return ''; const v = m[k] - base[k]; if (Math.abs(v) < 0.01 * Math.max(Math.abs(m[k]), Math.abs(base[k])) || Math.abs(v) < 0.05) return '';
     const s = v > 0 ? '+' : '−', a = Math.abs(v), good = unit === '$' ? v < 0 : v > 0;
     return ` <em class="${good ? 'up' : 'down'}">${s}${unit === '$' ? '$' + a.toFixed(1) + 'B' : big(a)}&nbsp;vs&nbsp;${refName}</em>`; };
-  const modes = [['boardings_metro', 'light rail'], ['boardings_commuter', 'regional rail'], ['boardings_brt', 'BRT'], ['boardings_streetcar', 'streetcar'], ['boardings_feeder_bus', 'feeder bus']]
-    .filter(([c]) => m[c]).map(([c, n]) => `${big(m[c])} ${n}`).join(' · ');
-  const per = m.daily_trips ? m.all_boardings / m.daily_trips : 0;
   $('metrics').innerHTML = [
-    [big(m.daily_trips) + d('daily_trips'), 'daily transit trips (each trip counted once)'],
-    [big(m.all_boardings), `boardings a day${per ? `, ≈${per.toFixed(1)} per trip (each change of vehicle counts, feeder buses too)` : ''}: ${modes}`],
+    [big(m.daily_trips) + d('daily_trips'), 'transit trips a day, each counted once'],
     [big(m.jobs_45min) + d('jobs_45min'), 'jobs the average resident reaches by transit in 45 min'],
-    ['$' + m.capex_busd.toFixed(1) + 'B' + d('capex_busd', '$'), 'capital spent since 2025' + (m.opex_busd_per_year != null ? ` · $${m.opex_busd_per_year.toFixed(1)}B a year to run ${runWhat()}` : '')],
+    ['$' + m.capex_busd.toFixed(1) + 'B' + d('capex_busd', '$'), 'spent on building since 2025'],
+    ...(m.opex_busd_per_year != null ? [['$' + m.opex_busd_per_year.toFixed(1) + 'B', `a year to run ${runWhat()}`]] : []),
   ].map(([a, b]) => `<div class="metric"><b>${a}</b><span>${b}</span></div>`).join('');
   const series = sc => sc.metrics.map(r => r.daily_trips);
   const all = series(S).concat(ref ? series(ref) : []).concat([2e6]), max = Math.max(...all) * 1.05;
@@ -1033,11 +1035,15 @@ function forYou() {
     return `${MODE_NAME[md]} every ${lo === hi ? lo : lo + '–' + hi} min`; });
   const pop = m.pop_m * 1e6, usd = v => '$' + Math.round(v).toLocaleString(), op = D.operating || {};
   const cap = S.budget ? `the plan budgets <b>$${S.budget.toFixed(1)}B a year</b> for construction (2025 dollars). Spread over the region's ${m.pop_m.toFixed(1)}M residents in ${Y}, that is about <b>${usd(S.budget * 1e9 / pop)} per resident a year</b>. ` : '';
-  const run = m.opex_busd_per_year != null ? `Running ${runWhat()} costs about $${m.opex_busd_per_year.toFixed(1)}B a year in ${Y}, about <b>${usd(m.opex_busd_per_year * 1e9 / pop)} per resident a year</b>${op.feeder ? '' : ' (feeder buses not included)'}. ` : '';
+  const run = m.opex_busd_per_year != null ? `Running ${runWhat()} costs about $${m.opex_busd_per_year.toFixed(1)}B a year in ${Y}, about <b>${usd(m.opex_busd_per_year * 1e9 / pop)} per resident a year</b>${op.allBuses && m.opex_buses_busd ? `, $${m.opex_buses_busd.toFixed(1)}B of it for local buses (today's DART and Trinity Metro buses included)` : op.feeder ? '' : ' (feeder buses not included)'}. ` : '';
   // the costed service day, read as starting about 5 a.m.
   const hr = h => { h = ((Math.round(h) % 24) + 24) % 24; return (h % 12 || 12) + (h < 12 ? ' a.m.' : ' p.m.'); };
+  const modes = [['boardings_metro', 'light rail'], ['boardings_commuter', 'regional rail'], ['boardings_brt', 'BRT'], ['boardings_streetcar', 'streetcar'], ['boardings_feeder_bus', 'local bus']]
+    .filter(([c]) => m[c]).map(([c, n]) => `${big(m[c])} ${n}`).join(', ');
+  const per = m.daily_trips ? m.all_boardings / m.daily_trips : 0;
   $('foryouBody').innerHTML =
     `<p><b>How often (${Y}, as modelled):</b> ${freq.length ? freq.join('; ') : 'no lines run'}. These are rush-hour frequencies; a wait is counted as half the gap between vehicles, at most 12 min.</p>` +
+    `<p><b>Boardings:</b> ${big(m.all_boardings)} a day${per ? `, about ${per.toFixed(1)} per trip` : ''}. Agencies count every vehicle a rider steps onto, so a trip with one change is two boardings: ${modes}.</p>` +
     `<p><b>Hours:</b> ` + (op.span_hours ? `the operating cost assumes ${op.span_hours} hours of service a day (about ${hr(5)}–${hr(5 + op.span_hours)}) at these frequencies, ${op.days_per_year} days a year. ` : '') +
     (op.late && op.late.lines ? `From ${op.late.from_year} the main lines (${op.late.lines.map(l => (S.lines.find(x => x.id === l) || {name: l}).name).join(', ')}) run on to about 2 a.m., every ${op.late.headway_min} min, with late feeder buses: that is in the operating cost, but the model doesn't count late-night riders. `
       : `Late-night (owl) service would be an operating add-on on top of that: it is not costed here, and the model doesn't count riders for it. `) +
@@ -1048,6 +1054,13 @@ function forYou() {
     `<p><b>Rents and displacement:</b> rents tend to rise near new stations, which can push out people who already live there and ride. The model counts growth near stations but not who is displaced; keeping homes affordable near stations would take housing policy the region would have to adopt alongside a plan like this.</p>` +
     `<p class="hint">A hypothetical plan: nothing here is funded, scheduled or promised.</p>`;
 }
+// How full a line is at its busiest point in the last model year (webmap: full, % of the seats and
+// standing room it runs): marked where it needs watching, crowded or nearly empty.
+const LAST = D.years[D.years.length - 1];
+const fullBadge = l => l.full == null || l.full === '' ? '' : l.full >= 100 ? `<span class="fl over" title="More riders than it can carry at its busiest point in ${LAST}">${Math.round(l.full)}% full</span>`
+  : l.full >= 85 ? `<span class="fl hi" title="Crowded at its busiest point in ${LAST}">${Math.round(l.full)}% full</span>`
+  : l.full < 10 ? `<span class="fl lo" title="Nearly empty even at its busiest point in ${LAST}">${Math.round(l.full)}% full</span>` : '';
+const fullText = l => l.full == null || l.full === '' ? '' : `<br>${l.full >= 100 ? '<b class="down">Over capacity</b>: ' : l.full >= 85 ? '<b>Crowded</b>: ' : ''}${Math.round(l.full)}% full at its busiest point in ${LAST}, rush hour`;
 function lineList() {
   // groups: each mode, then within it each region (where most of a line's stops are: Fort Worth,
   // Dallas, Collin County, other; webmap.line_region). A group's box shows or hides all its lines.
@@ -1069,7 +1082,7 @@ function lineList() {
     for (const l of g) {
       const v = l.value !== '' && l.value != null ? ` · ${l.value}` : '';
       h += `<div class="li${l.first > Y ? ' future' : ''}"><input type="checkbox" data-id="${l.id}" aria-label="Show ${esc(l.name)}" ${hidden.has(l.id) ? '' : 'checked'}>` +
-        `<span class="sw" style="background:${l.color}"></span><button type="button" class="nm" data-open="${l.id}" title="${esc(l.notes ? l.notes + ' (open its diagram)' : 'Open its diagram')}">${esc(l.name)}</button><span class="yr">${l.status === 'existing' ? 'today' : l.first}${v}</span></div>`;
+        `<span class="sw" style="background:${l.color}"></span><button type="button" class="nm" data-open="${l.id}" title="${esc(l.notes ? l.notes + ' (open its diagram)' : 'Open its diagram')}">${esc(l.name)}</button><span class="yr">${fullBadge(l)}${l.status === 'existing' ? 'today' : l.first}${v}</span></div>`;
     }
   });
   const f = document.activeElement, refocus = f && $('lines').contains(f) ? (f.dataset.id ? `[data-id="${f.dataset.id}"]` : `[data-grp="${f.dataset.grp}"]`) : null;
@@ -1310,15 +1323,15 @@ const START_HINT = '<p class="hint">Click a station, or type a station or a stre
 function syncInputs() { $('from').value = endLabel(ends[0]); $('to').value = endLabel(ends[1]); }
 function clearTrip() {
   ends = [null, null]; pick = []; syncInputs(); tripLayer.clearLayers(); dimNetwork(false); if (window.Schem) Schem.trip(null, null, pick);
-  $('tripOpts').hidden = true; $('trip').innerHTML = START_HINT;
+  $('tripOpts').hidden = true; $('trip').innerHTML = START_HINT; saveLink();
 }
 // a station clicked (map or diagram): fills From, then To; a third click starts over
 function choose(sid) {
   if (ends[0] && ends[1]) ends = [{sid}, null];
   else ends[ends[0] ? 1 : 0] = {sid};
-  syncInputs(); replan(false);
+  syncInputs(); replan(false); saveLink();
 }
-function setEnd(i, e) { ends[i] = e; syncInputs(); replan(true); }
+function setEnd(i, e) { ends[i] = e; syncInputs(); replan(true); saveLink(); }
 function replan(fit) {
   const [a, b] = ends;
   if (a && b && a.sid && b.sid) { pick = [a.sid, b.sid]; tripOptions(true); route(); return; }
@@ -1781,16 +1794,31 @@ function stationList() {
 }
 stationList();
 layerChooser();
-$('slider').oninput = e => { yi = +e.target.value; draw(); };
-$('scen').onchange = e => { scenKey = e.target.value; S = D.scen[scenKey]; stationList(); layerChooser(); draw(); };   // hidden lines stay hidden
+// The address bar keeps the plan, year and trip (not the diagram, which has its own #diagram/...), so
+// a link opens what you see. A trip end is a station id, or @lat,lon,label for an address or a point.
+let hashTimer = null;
+const endKey = e => e.sid || `@${(+e.lat).toFixed(5)},${(+e.lon).toFixed(5)},${String(endLabel(e)).replace(/\|/g, ' ')}`;
+function saveLink() {
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => {
+    if (location.hash.startsWith('#diagram')) return;
+    const h = new URLSearchParams();
+    if (scenKey !== D.order[0]) h.set('plan', scenKey);
+    h.set('year', D.years[yi]);
+    if (ends[0] && ends[1]) h.set('trip', endKey(ends[0]) + '|' + endKey(ends[1]));
+    try { history.replaceState(null, '', '#' + h); } catch (e) { /* file:// or sandboxed */ }
+  }, 250);
+}
+$('slider').oninput = e => { yi = +e.target.value; draw(); saveLink(); };
+$('scen').onchange = e => { scenKey = e.target.value; S = D.scen[scenKey]; stationList(); layerChooser(); draw(); saveLink(); };   // hidden lines stay hidden
 $('allOn').onclick = () => { hidden.clear(); draw(); };
 $('allOff').onclick = () => { S.lines.forEach(l => hidden.add(l.id)); draw(); };
 let timer = null;
 $('play').onclick = () => {
-  if (timer) { clearInterval(timer); timer = null; $('play').textContent = 'Play'; return; }
+  if (timer) { clearInterval(timer); timer = null; $('play').textContent = 'Play'; saveLink(); return; }
   if (yi === D.years.length - 1) yi = -1;
   $('play').textContent = 'Pause';
-  const step = () => { yi++; $('slider').value = yi; draw(); if (yi >= D.years.length - 1) { clearInterval(timer); timer = null; $('play').textContent = 'Play'; } };
+  const step = () => { yi++; $('slider').value = yi; draw(); if (yi >= D.years.length - 1) { clearInterval(timer); timer = null; $('play').textContent = 'Play'; saveLink(); } };
   step(); timer = setInterval(step, matchMedia('(prefers-reduced-motion: reduce)').matches ? 2200 : 1200);
 };
 draw();
@@ -1802,15 +1830,18 @@ draw();
   map.fitBounds(L.latLngBounds(pts), sheet ? {paddingTopLeft: [8, 8], paddingBottomRight: [8, innerHeight - r.top + 8]}
                                             : {paddingTopLeft: [r.right + 8, 8], paddingBottomRight: [8, 8]});
 })();
-// deep links from the story page: #year=2100, #station=<id>, #trip=<from id>|<to id>
+// links: #plan=, #year=2100, #station=<id>, #trip=<from>|<to> (saveLink; the story page's too)
 (() => {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (D.scen[h.get('plan')] && h.get('plan') !== scenKey) { scenKey = h.get('plan'); S = D.scen[scenKey]; $('scen').value = scenKey; stationList(); layerChooser(); draw(); }
   const k = D.years.indexOf(+h.get('year'));
   if (k >= 0) { yi = k; $('slider').value = yi; draw(); }
   const st = h.get('station');
   if (st && D.stations[st]) { const ll = [D.stations[st][1], D.stations[st][2]]; map.setView(ll, 14); openStation(st, ll); }
-  const [a, b] = (h.get('trip') || '').split('|');
-  if (D.stations[a] && D.stations[b]) { ends[0] = {sid: a}; ends[1] = {sid: b}; syncInputs(); replan(true); }
+  const end = t => { if (D.stations[t]) return {sid: t};
+    const m = /^@(-?[\d.]+),(-?[\d.]+),(.*)$/.exec(t || ''); return m && inBox(+m[1], +m[2]) ? {lat: +m[1], lon: +m[2], label: m[3]} : null; };
+  const [a, b] = (h.get('trip') || '').split('|').map(end);
+  if (a && b) { ends[0] = a; ends[1] = b; syncInputs(); replan(true); }
 })();
 </script>
 <!--__SCHEMATIC__-->

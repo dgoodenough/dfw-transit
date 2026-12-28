@@ -212,7 +212,7 @@ def adapt_dfw(out=None):
             os.symlink(os.path.relpath(src, osm_dir), dst)
     lat = [float(r["lat"]) for r in rows]
     lon = [float(r["lon"]) for r in rows]
-    meta = {"id": "dfw", "name": "Dallas-Fort Worth (nine core counties)",
+    meta = {"id": "dfw", "name": "Dallas-Fort Worth (thirteen counties)",
             "bbox": [min(lon), min(lat), max(lon), max(lat)],
             "sources": {"zones": "data/metroplex_density.csv (2020 Census block groups, 2022 LODES WAC jobs)",
                         "existing": "scenarios/current_track (today's lines)",

@@ -537,6 +537,32 @@ class TerminalCostTests(unittest.TestCase):
 class NamesTests(unittest.TestCase):
     """metro/names.py: agency-style names for a generated network."""
 
+    def test_naming_again_only_applies_the_hand_fixes(self):
+        import csv
+        import tempfile
+        from metro import names
+        with tempfile.TemporaryDirectory() as d:
+            def put(name, fields, *rows):
+                names._write(os.path.join(d, name), [dict(zip(fields, r)) for r in rows], fields)
+            put("lines.csv", ["line_id", "name", "color", "notes"], ["G01", "Elm-Oak BRT", "#111111", "generated (R001)"],
+                ["G02", "Blue Line", "#2222ff", "generated (R002)"])
+            put("stations.csv", ["station_id", "name"], ["N1", "City Hall"])
+            put("candidates.csv", ["cand_id", "name"], ["R001", "Elm-Oak BRT"], ["R009", "Not chosen"])
+            put("names.csv", ["kind", "id", "old", "new", "color", "basis"], ["line", "G01", "a - b", "Elm-Oak BRT", "#111111", "x"],
+                ["line", "G02", "c - d", "Blue Line", "#2222ff", "x"], ["station", "N1", "1st / Main", "City Hall", "", "x"])
+            fixes = os.path.join(d, "fixes")
+            os.makedirs(fixes)
+            names._write(os.path.join(fixes, "line_names.csv"), [{"line_id": "G01", "name": "Uptown-Airport BRT", "color": ""}],
+                         ["line_id", "name", "color"])
+            for _ in range(2):
+                self.assertTrue(names._hand_fixes(d, fixes, None))
+                with open(os.path.join(d, "lines.csv"), encoding="utf-8") as f:
+                    self.assertEqual([r["name"] for r in csv.DictReader(f)], ["Uptown-Airport BRT", "Blue Line"])
+            self.assertEqual([r["name"] for r in names._rows(os.path.join(d, "stations.csv"))], ["City Hall"])
+            self.assertEqual([r["name"] for r in names._rows(os.path.join(d, "candidates.csv"))], ["Uptown-Airport BRT", "Not chosen"])
+            put("stations.csv", ["station_id", "name"], ["N1", "9th / Pine"])   # a new network: name it from scratch
+            self.assertFalse(names._hand_fixes(d, fixes, None))
+
     def test_gtfs_names_cleaned(self):
         from metro import names
         self.assertEqual(names.clean_line("700 METRORAIL RED LINE"), "METRORail Red Line")

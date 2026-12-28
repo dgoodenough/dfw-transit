@@ -17,9 +17,10 @@ renames a finished network the way an agency would:
                    dfwt's Namer with the metro's gazetteer (step 1's gazetteer stage): a landmark within
                    250 m, a neighbourhood within 350 m, the cross streets at the nearest arterial, a street
 
-Hand fixes win: <overrides>/line_names.csv (line_id, name, color) and <overrides>/station_renames.csv
+Hand fixes win (default folder: names/<id> under METRO_HOME): <overrides>/line_names.csv (line_id, name, color) and <overrides>/station_renames.csv
 (station_id, new_name), DFW's format. Rewrites lines.csv, stations.csv, the chosen lines' names in
-candidates.csv and the line names in report.md, and writes names.csv (every name and why).
+candidates.csv and the line names in report.md, and writes names.csv (every name and why). A network that
+already has its names keeps them, and only the hand fixes are applied.
 """
 import collections
 import csv
@@ -140,6 +141,51 @@ def outer_town(namer, P, downtown, stations):
         return best[1]
     near = min(stations, key=lambda s: _km((s[1], s[2]), end))
     return near[0]
+
+
+def _hand_fixes(out, overrides, log):
+    """Put the hand fixes on a network that already has its names; False if it hasn't."""
+    book = _rows(os.path.join(out, "names.csv"))
+    named = {(r["kind"], r["id"]): r for r in book}
+    tables = {k: _rows(os.path.join(out, k + "s.csv")) for k in ("line", "station")}
+    if not book or any(named.get((k, r[k + "_id"]), {}).get("new") != r["name"] for k, t in tables.items() for r in t):
+        return False
+    fix = {("line", r["line_id"]): (r.get("name"), r.get("color")) for r in _rows(os.path.join(overrides or "", "line_names.csv"))}
+    fix.update({("station", r["station_id"]): (r["new_name"], "") for r in _rows(os.path.join(overrides or "", "station_renames.csv"))})
+    n, lines = 0, {}
+    for kind, t in tables.items():
+        for r in t:
+            key = (kind, r[kind + "_id"])
+            nm, col = fix.get(key, ("", ""))
+            if (nm and nm != r["name"]) or (col and col != r.get("color")):
+                n += 1
+                if kind == "line":
+                    lines[r["name"]] = nm or r["name"]
+                r["name"] = named[key]["new"] = nm or r["name"]
+                if col:
+                    r["color"] = named[key]["color"] = col
+                named[key]["basis"] = "hand fix"
+        _write(os.path.join(out, kind + "s.csv"), t, list(t[0].keys()))
+    here = {(k, r[k + "_id"]) for k, t in tables.items() for r in t}
+    _write(os.path.join(out, "names.csv"), [r for r in book if (r["kind"], r["id"]) in here], list(book[0].keys()))
+    cp = os.path.join(out, "candidates.csv")
+    cands = _rows(cp)
+    by_cand = {mm.group(1): r["name"] for r in tables["line"] for mm in [re.search(r"generated \(([A-Z]+\d+)\)", r.get("notes", ""))] if mm}
+    for c in cands:
+        c["name"] = by_cand.get(c["cand_id"], c["name"])
+    if cands:
+        _write(cp, cands, list(cands[0].keys()))
+    rp = os.path.join(out, "report.md")
+    if os.path.exists(rp) and lines:
+        with open(rp, encoding="utf-8") as f:
+            txt = f.read()
+        for o in sorted(lines, key=len, reverse=True):
+            txt = txt.replace(o, lines[o])
+        with open(rp, "w", encoding="utf-8") as f:
+            f.write(txt)
+    if log:
+        log(f"  names: kept, with {n} hand fixes")
+    return True
 
 
 def name_network(out, m, anchors=None, overrides=None, log=print):
@@ -271,4 +317,8 @@ def main(metro_id, out=None, overrides=None):
     m = inputs.load(metro_id)
     entry = registry_entry(metro_id, m)
     out = out or inputs.home("generated", metro_id)
+    if not overrides and os.path.isdir(inputs.home("names", metro_id)):
+        overrides = inputs.home("names", metro_id)
+    if _hand_fixes(out, overrides, print):
+        return {}
     return name_network(out, m, entry.get("anchors"), overrides)
