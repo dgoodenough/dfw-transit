@@ -129,24 +129,23 @@ led to thirteen steps, and v2 implements the ones the data supports
 
 | | v1 plan | v2 plan (budget-constrained) | **2 million riders (default)** |
 |---|---|---|---|
-| Daily transit trips, 2050 (each trip counted once) | 326k | 370k | **890k** |
-| Daily transit trips, 2100 | 628k | 740k | **1.90M** (1.65M if growth follows the county forecasts; 1.18M on the low growth path) |
-| Daily boardings, all modes, 2100 | 1.01M | 1.21M | **3.42M** |
-| Jobs the average resident reaches in 45 min by transit, 2100 (clock time) | 140k | 174k | **302k** |
-| Capital through 2100 (2025 $, lines, stations, garages) | $112.2B | $103.3B | **$135.0B** |
-| Operating cost, 2100 (per year: trains, buses, feeder buses, late-night service) | $2.6B | $2.7B | **$4.9B** |
+| Daily transit trips, 2050 (each trip counted once) | 327k | 371k | **882k** |
+| Daily transit trips, 2100 | 630k | 743k | **1.94M** (1.68M if growth follows the county forecasts; 1.20M on the low growth path; 1.06M without the plan's policies) |
+| Daily boardings, all modes, 2100 | 1.01M | 1.21M | **3.51M** |
+| Jobs the average resident reaches in 45 min by transit, 2100 (clock time) | 135k | 167k | **295k** |
+| Capital through 2100 (2025 $, lines, stations, garages) | $112.2B | $103.3B | **$111.2B** |
+| Operating cost, 2100 (per year: trains, BRT, every local bus, late-night service) | $3.6B | $3.7B | **$6.1B** |
 | Validation: errors / islands | 1 / 10 | 0 / 0 | 0 / 0 |
 
-The **2 million riders** scenario adds an arterial BRT grid on real streets (10 weak corridors left out), an SH-114 metro, job-campus BRT and
-infill stations, the D2 subway downtown, the Red Line on to McKinney, regional rail to Weatherford, Greenville and Cleburne by the
-2090s, through-running regional rail, frequent service, 15-minute feeder buses, bike and walk access, moderate upzoning with 20% of
+The **2 million riders** scenario adds an arterial BRT grid on real streets (the weak corridors left out), an SH-114 metro, job-campus BRT and
+infill stations, the D2 subway downtown, the Red Line on to McKinney, regional rail to Cleburne, through-running regional rail, frequent service, 15-minute local buses, bike and walk access, moderate upzoning with 20% of
 growth steered to station areas, and parking pricing (downtown prices double by 2050, $5/day at the densest job centers). With the
 2026 review's more realistic model (a 5-minute transfer penalty, faster driving on long trips, slower BRT, operating cost per
-train-hour) and the real 2022 commute flows (LODES), it falls short of 2 million: **about 1.9M daily trips in 2100 on the mid growth path, 1.65M if growth follows
+train-hour) and the real 2022 commute flows (LODES), it falls short of 2 million: **about 1.94M daily trips in 2100 on the mid growth path, 1.68M if growth follows
 the county forecasts out to Collin and Denton, 1.2M on the low path**, so read the headline as a range. Today's network with
-no expansion (the current track) carries about 177k in 2100, or 311k with the plan's parking and access policies: the network
+no expansion (the current track) carries about 178k in 2100, or 312k with the plan's parking and access policies: the network
 itself multiplies ridership about 6 times, the network and policies together about 11. It stays within the flat $2.3B/yr budget for lines, stations and garages at 2025 peer unit costs that fall 25% by
-2055 as a steady program matures; feeder buses and operations are extra (see `scenarios/two_million/config.json`).
+2055 as a steady program matures; operations are extra, and count the hours every local bus runs (see `scenarios/two_million/config.json`).
 Ridership is a model estimate calibrated to today's ~80k rail
 boardings; treat the long-range numbers as orders of magnitude.
 
@@ -213,7 +212,7 @@ python -m dfwt trip "Midlothian" "Union Station" --year 2050
 python -m unittest discover -s tests
 ```
 
-The model: 4,276 census block groups (2020 population, 2022 LODES jobs) as
+The model: 4,483 census block groups in thirteen counties (2020 population, 2022 LODES jobs) as
 zones. Walk or park-and-ride to stations, wait half the headway, and ride at
 speeds that depend on stop spacing. A transfer costs 5 minutes. Each trip is
 compared with a peak-hour drive whose speed rises with distance (local streets, then

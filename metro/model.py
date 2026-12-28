@@ -47,7 +47,7 @@ def metro_cfg(m, centers, base=None, growth=None):
         g["case"], g["spatial"] = "mid", "even"
         g.setdefault("capture", {})["job_centers"] = {"jobs_share": 0.0}   # DFW's job centers mean nothing here
     downtowns = [c for c in centers if c.kind == "downtown"]
-    dfw_jobs_per_commute = cfg["demand"]["total_commutes"] / 3963000.0   # DFW: 3.32M commutes, 3.96M LODES jobs
+    dfw_jobs_per_commute = 3320000.0 / 3963000.0   # DFW's nine core counties, as calibrated: 3.32M commutes, 3.96M LODES jobs
     jobs = m.jobs.sum() if m.jobs_ok else m.pop.sum() * 0.53   # US: ~0.53 jobs per resident (flagged when used)
     cfg["demand"]["total_commutes"] = float(jobs * dfw_jobs_per_commute)
     cfg["demand"]["lodes_od_path"] = m.od_path or os.path.join(m.folder, "od_tracts.csv")

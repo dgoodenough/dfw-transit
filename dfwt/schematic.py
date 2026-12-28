@@ -165,12 +165,16 @@ AXIS_MIN = 4          # ... and has at least this many edges keeps to that axis:
 AXIS = 1000.0         # its edges are laid along the axis this stiffly (_smooth),
 AXIS_LEN = 5.0        # and pulled to their pre-warped length this hard,
 AXIS_EDGE = 35.0      # those within this many degrees of the axis in the real geography,
-AXIS_JOG, AXIS_JOG_KM = 65.0, 0.8   # (a hop shorter than AXIS_JOG_KM: AXIS_JOG degrees; small jogs stay on the axis)
+AXIS_JOG, AXIS_JOG_KM = 65.0, 1.2   # (a hop shorter than AXIS_JOG_KM: AXIS_JOG degrees; small jogs stay on the axis)
 AXIS_MISS = 0.2       # unless that misses by more than this fraction of the edge's length
 AXIS_HOP_KM = 1.5     # strokes are laid heaviest first: lines squared x hop length (capped at this)
 AXIS_CROSS = True     # ... and an edge whose laying pushes one line across another stays free
 AXIS_FIRM, AXIS_FIRM_N = 0.08, 12   # ... except a firm stroke, a very straight one of many stations: the others give way to it,
 AXIS_FIRM_DP = 40.0   # and its edges keep to the axis this many times as hard (AXIS_DP), and are never bent
+# Stretches of the default plan drawn dead straight whatever crosses them, laid first as firm strokes:
+# (line, from station, to station, axis). The owner asked for the first; the second is Pacific Avenue, where the
+# Red and Blue Lines were drawn looping back on themselves.
+AXIS_FIXED = (("F04", "Main / Terminal", "La Gran Plaza", 2), ("E14", "West End", "Pearl/Arts District", 1))
 AXIS_KEEP = 0.6      # a stroke that can lay less than this share of its edges is left free
 AXIS_DP = 1.0         # directions of axis edges pay this per 45 degrees off the axis (VARIANTS)
 SMOOTH_W = 4.0        # a chain's course: its direction over +-this much (layout units)
@@ -739,7 +743,19 @@ def _axis_strokes(lay, G, strokes, hop_km=AXIS_HOP_KM):
                 wt = sum(len(lay.edges[e]["lines"]) ** 2 * min(np.linalg.norm(G[lay.edges[e]["a"]] - G[lay.edges[e]["b"]]), hop_km) for e in es)
                 if keep:
                     out.append((-wt, es[0], k, keep, stray < AXIS_FIRM and len(es) >= AXIS_FIRM_N))
-    return [(k, keep, firm) for _, _, k, keep, firm in sorted(out)]
+    fixed = [(k, es, True) for lid, a, b, k in AXIS_FIXED for es in [_stretch(lay, lid, a, b)] if es]
+    return fixed + [(k, keep, firm) for _, _, k, keep, firm in sorted(out)]
+
+
+def _stretch(lay, lid, a, b):
+    """The edges of a line of the default plan between the stations named a and b, in order."""
+    path = lay.paths.get((lay.default, lid), ([], []))[0]
+    names = [lay.nodes[v]["name"] for v in path]
+    if a not in names or b not in names:
+        return []
+    i, j = sorted((names.index(a), names.index(b)))
+    at = {frozenset((ed["a"], ed["b"])): e for e, ed in enumerate(lay.edges)}
+    return [at[frozenset(p)] for p in zip(path[i:j], path[i + 1:j + 1]) if frozenset(p) in at]
 
 
 def _axis_off(d, k):
@@ -1071,7 +1087,7 @@ def _assign(lay, X, chains, key, L, through=None, axes=None, axis_dp=AXIS_DP):
         if len(es) == 1 and (ci, 0) in ports and (ci, 1) in ports:
             # a single edge between two junctions: the ports may disagree -> one bend
             d0, d1 = ports[(ci, 0)], (ports[(ci, 1)] + 4) % 8
-            if d0 != d1 and min((d0 - d1) % 8, (d1 - d0) % 8) <= 2:
+            if d0 != d1 and min((d0 - d1) % 8, (d1 - d0) % 8) <= 2 and es[0] not in firm:
                 cd = None
                 ed = lay.edges[es[0]]
                 fwd = ed["a"] == nodes[0]
@@ -1794,7 +1810,7 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
     # at a time (west to east); a few that still cause trouble are given up
     failed, later = set(), set()
     for it in range(N_STRAIGHTEN):
-        allc = {e: c for e, c in candidates().items() if e not in failed}
+        allc = {e: c for e, c in candidates().items() if e not in failed and e not in lay.firm}
         cand = {e: c for e, c in allc.items() if e not in later}
         few = not cand
         cand = cand or allc
@@ -1986,7 +2002,7 @@ def _unsharp(lay, X, log=None):
         if not sharp:
             break
         changed = False
-        for e in sorted(sharp):
+        for e in sorted(sharp - getattr(lay, "firm", set())):
             ed = lay.edges[e]
             a, b = ed["a"], ed["b"]
             old = ed["bend"]

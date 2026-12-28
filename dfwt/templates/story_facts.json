@@ -250,7 +250,7 @@
   ],
   "budget": [
    [
-    "That is not a radical number. Mobility 2050 already plans about $57.9 billion for rail and bus over 25 years, beside $97.5 billion for roads, though that figure most likely also pays to run and maintain today's systems, while this plan's {budget_b} a year is for building alone (running the new lines costs about {opex_2050} a year by 2050, {opex_per_res} per resident). The difference is that this plan keeps going, every year, on a network designed around where people live and work.",
+    "That is not a radical number. Mobility 2050 already plans about $57.9 billion for rail and bus over 25 years, beside $97.5 billion for roads, though that figure most likely also pays to run and maintain today's systems, while this plan's {budget_b} a year is for building alone (running the trains, the BRT and every local bus costs about {opex_2050} a year by 2050, {opex_per_res} per resident). The difference is that this plan keeps going, every year, on a network designed around where people live and work.",
     [
      "m2050"
     ]

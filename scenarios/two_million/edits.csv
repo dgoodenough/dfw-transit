@@ -25,13 +25,8 @@ set_headway,E34,2030,15,15 min from opening (plan default 20)
 set_headway,E34,2045,10,regional rail 10 min all day
 set_headway,E37,2030,15,15 min from opening (plan default 20)
 set_headway,E37,2045,10,regional rail 10 min all day
-set_headway,E31,2030,30,every 30 min: a rural line (review 2: 15 min cost ~$60M a year for 0.6% of trips)
-set_headway,E32,2030,30,every 30 min: a rural line (review 2: 15 min cost ~$60M a year for 0.6% of trips)
-set_headway,E33,2030,30,every 30 min: a rural line (review 2: 15 min cost ~$60M a year for 0.6% of trips)
-set_headway,E35,2030,30,every 30 min: a rural line (review 2: 15 min cost ~$60M a year for 0.6% of trips)
 set_headway,E36,2030,30,every 30 min: a rural line (review 2: 15 min cost ~$60M a year for 0.6% of trips)
 set_headway,E01,2030,6,BRT every 6 min (plan default 8)
-set_headway,E02,2030,12,"every 12 min: its riders fill a bus every 12 (review 3 trims, about $90M a year with the others)"
 set_headway,E04,2030,6,BRT every 6 min (plan default 8)
 set_headway,E21,2030,6,BRT every 6 min (plan default 8)
 set_headway,E24,2030,6,BRT every 6 min (plan default 8)
@@ -66,9 +61,22 @@ retire_with,XE02,E18,,runs until E18 opens (tools/express_buses.py)
 set_line,XE03,cruise_kmh,44.1,"express bus: 64% of the route in freeway lanes at 60 km/h, the rest at BRT speed"
 retire_with,XE03,E25,,runs until E25 opens (tools/express_buses.py)
 through_route,E22,F02,I-30 / FW Blue Line,"review 3 (R6): I-30 trains run on as FW Blue at Handley: downtown Dallas, Arlington and west Fort Worth in one seat (+7.9k trips in 2060, no capital)"
-set_headway,F03,2030,10,"FW Orange every 10 min: its riders fill a train every 10 (review 3 trims)"
-set_line,E31,span_hours,6,"Bowie Line: rush hours only, about 6 hours a day (review 3 trims)"
-set_line,E32,span_hours,6,"Gainesville Line: rush hours only, about 6 hours a day (review 3 trims)"
 set_line,E19,capacity_factor,1.333,"4-car trains on the I-20 / I-30 trunk, 88% full at 24 trains an hour with 3 cars (review 3, R6)"
 set_line,E22,capacity_factor,1.333,"4-car trains on the I-20 / I-30 trunk, 88% full at 24 trains an hour with 3 cars (review 3, R6)"
 drop_line,E36,,,"Waxahachie Line left out: about 436 trips a day for about $1.5B (review 3, R6); the I-35E Express serves Waxahachie"
+drop_line,E35,,,"Ennis Line left out: almost no riders for its cost (reports/DEEP_REVIEW.md, item 1)"
+drop_line,E31,,,"Bowie Line left out: almost no riders for its cost (reports/DEEP_REVIEW.md, item 1)"
+drop_line,E32,,,"Gainesville Line left out: almost no riders for its cost (reports/DEEP_REVIEW.md, item 1)"
+drop_line,E33,,,"Sherman Line left out: almost no riders for its cost (reports/DEEP_REVIEW.md, item 1)"
+drop_line,E02,,,"Riverside-Forest Hill BRT left out: almost no riders for its cost (reports/DEEP_REVIEW.md, item 1)"
+drop_line,F03,,,FW Orange merged into FW Pink (same trunk) and FW Purple (same Medical District branch): without it the network loses 39 trips a day
+set_line,F04,name,FW Orange,takes the Orange name: the Stockyards - downtown - south side trunk
+set_line,F04,color,#df8600,FW Orange's color
+set_headway,E17,2060,5.5,"every 5.5 min from 2060: 146% full in 2100 at 7.5 min (reports/DEEP_REVIEW.md, item 5)"
+set_headway,E21,2060,4.5,"every 4.5 min from 2060: 109% full at 6 min, 103% at 5 (reports/DEEP_REVIEW.md, item 5)"
+set_headway,E27,2060,5,"every 5 min from 2060: full at 6 min (reports/DEEP_REVIEW.md, item 5)"
+set_headway,XP05,2060,6,"every 6 min from 2060: 112% full at 8 min (reports/DEEP_REVIEW.md, item 5)"
+set_headway,XP06,2060,6,"every 6 min from 2060: 102% full at 8 min (reports/DEEP_REVIEW.md, item 5)"
+set_line,E17,capacity_factor,1.333,"4-car trains: 146% full in 2100 with 3 cars (reports/DEEP_REVIEW.md, item 5)"
+set_line,E12,capacity_factor,1.333,"longer trains: 111% full in 2100 (reports/DEEP_REVIEW.md, item 5)"
+set_line,XP05,capacity_factor,1.333,"longer (bi-articulated) buses: still 112% full in 2100 at 6 min, and more frequent ones only draw riders off Ross Avenue (reports/DEEP_REVIEW.md, item 5)"

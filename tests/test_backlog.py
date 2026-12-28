@@ -30,10 +30,12 @@ class BacklogTests(unittest.TestCase):
         self.assertTrue((Tc[both] <= T[both] + 1e-3).all())     # perceived >= clock
         self.assertTrue(np.isinf(np.diag(Tc)).all())             # a trip must ride
 
-    def test_shared_track_note_for_fw_pink(self):
+    def test_shared_track_note_for_fw_purple(self):
+        # FW Orange and FW Purple share the track between Fort Worth Central and T&P: whichever opens first builds it
         names = {k: v.name for k, v in self.net.stations.items()}
         notes = {names[s]: v for s, v in webmap.shared_track(self.net).items()}
-        self.assertIn(["FW Pink", "FW Orange", 2035], notes.get("Stockyards Main", []))
+        pairs = {frozenset(row[:2]) for row in notes.get("Fort Worth T&P", [])}
+        self.assertIn(frozenset(("FW Orange", "FW Purple")), pairs)
 
     def test_no_bus_doubles_back_to_a_stop_it_could_reach_on_its_street(self):
         tables, _ = Network.read_tables("two_million")

@@ -235,8 +235,24 @@
   },
   "demand": {
     "_doc": "If data/raw/od_tracts.csv (LODES OD aggregated to tracts, see data/README.md) exists it is used directly. Otherwise a doubly-constrained gravity model is synthesized from tract population and jobs, with beta calibrated against the v1 LODES run.",
+    "_doc_counties": "The model's region, by county FIPS code: zones, jobs and commutes (tools/build_zones.py, fetch_wac.py, fetch_lodes.py). total_commutes was 3.32M for the first nine and rises with the commutes LODES counts (3,318,762 to 3,456,241).",
+    "counties": {
+      "48113": "Dallas",
+      "48439": "Tarrant",
+      "48085": "Collin",
+      "48121": "Denton",
+      "48397": "Rockwall",
+      "48251": "Johnson",
+      "48139": "Ellis",
+      "48367": "Parker",
+      "48257": "Kaufman",
+      "48097": "Cooke",
+      "48181": "Grayson",
+      "48337": "Montague",
+      "48231": "Hunt"
+    },
     "lodes_od_path": "data/lodes_od_tracts_2022.csv.gz",
-    "total_commutes": 3320000,
+    "total_commutes": 3458000,
     "gravity_beta_per_min": 0.055,
     "gravity_iterations": 25
   },
@@ -482,12 +498,16 @@
         "2100": 2.827
       },
       "county_weights": {
-        "_doc": "growth.spatial = \"county\": where growth lands when it follows the county forecasts instead of today's map. Each zone's growth (regional multiplier - 1) is scaled by its county's weight (jobs by jobs_factor of the deviation from 1), then normalized so the regional totals don't change. NCTCOG's county forecasts and recent Census estimates have Collin, Denton and the outer counties growing several times faster than Dallas County; these weights are milder than that trend (review 3, R4). The story reports it as the low end of the range.",
+        "_doc": "growth.spatial = \"county\": where growth lands when it follows the county forecasts instead of today's map. Each zone's growth (regional multiplier - 1) is scaled by its county's weight (jobs by jobs_factor of the deviation from 1), then normalized so the regional totals don't change. NCTCOG's county forecasts and recent Census estimates have Collin, Denton and the outer counties growing several times faster than Dallas County; these weights are milder than that trend (review 3, R4). The story reports it as the low end of the range. Hunt, Grayson, Cooke and Montague follow their own 2010-2020 trends.",
         "weights": {
           "48113": 0.5,
           "48439": 1.0,
           "48085": 1.8,
-          "48121": 1.8
+          "48121": 1.8,
+          "48231": 1.0,
+          "48181": 0.7,
+          "48097": 0.4,
+          "48337": 0.0
         },
         "other": 2.0,
         "jobs_factor": 0.5
@@ -875,7 +895,7 @@
     "2055": 0.75
   },
   "operating": {
-    "_doc": "Operating cost, reported per year (not in the capital budget): revenue train/bus-hours = 2 directions x run minutes / headway x service hours x layover/recovery; $ per train (2-3 cars) or bus hour (US peer NTD ranges); weekday-equivalent days; feeder buses at $ per boarding.",
+    "_doc": "Operating cost, reported per year (not in the capital budget): revenue train/bus-hours = 2 directions x run minutes / headway x service hours x layover/recovery; $ per train (2-3 cars) or bus hour (US peer NTD ranges); weekday-equivalent days; local (feeder) buses by the service they run, whoever rides: routes feeder_route_km apart each way across the areas access.feeder serves, at its headway and speed, x $ per bus hour. Today's local buses are included; the spacing makes the 2025 grid match the 3.64M bus-hours DART and Trinity Metro ran in 2025 (National Transit Database monthly data).",
     "span_hours": 18,
     "layover": 1.15,
     "days_per_year": 300,
@@ -885,7 +905,8 @@
       "commuter": 900,
       "streetcar": 250
     },
-    "feeder_usd_per_boarding": 6,
+    "feeder_usd_per_bus_hour": 180,
+    "feeder_route_km": 1.46,
     "late_night": {
       "_doc": "Late-night service (review 2, downtown residents): the trunk lines run on to about 2 a.m. every 20 min, with late feeder buses (a share of the feeder cost). Operating cost only: the commute model doesn't count late-night riders.",
       "from_year": 2030,

@@ -925,6 +925,7 @@ let fitted = false;
 const hasSet = k => VERS.some(v => v[0] === k);
 function saveHash() {
   try { history.replaceState(null, '', active ? '#diagram/' + setKey : '#map'); } catch (e) { /* file:// or sandboxed */ }
+  if (!active) saveLink();   // the map's own link again (plan, year, trip)
 }
 function setView(v, save) {
   active = v === 'diagram';
@@ -979,6 +980,7 @@ try {
 } catch (e) { /* storage unavailable */ }
 const [hv, hs] = fromHash();
 if (hv) initial = hv;
+else if (/[#&](year|trip|station|plan)=/.test(location.hash)) initial = 'map';   // a link to a year or a trip opens the map
 if (hs) set0 = hs;
 loadSet(hasSet(set0) ? set0 : VERS[0][0]);
 // locate(sid): screen position of a station in the diagram (used by the screenshot checks)

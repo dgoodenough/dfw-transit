@@ -1,5 +1,5 @@
 {
-  "_doc": "The 2 million riders scenario: 2M daily transit trips (each trip counted once, all modes) by 2100. The plan plus the expansion package (arterial BRT grid, SH-114 metro, job-campus BRT, infill stations), the D2 subway, the Red Line on to McKinney, regional rail to Weatherford, Greenville and Cleburne by the 2090s (scenarios/two_million/extra/), the frequent-service package (edits.csv), better access (15-min feeder buses, bike/scooter to stations, walkable station areas, drop-off) and moderate land use (upzoning around stations, 20% of growth steered to station areas). Parking prices double in real terms by 2050 in today's paid districts and $5/day parking spreads to the densest job centers (15,000+ jobs/km2; cash-out is left out). The D2 subway takes the Green and Orange lines off the downtown mall from 2035, and regional rail runs through Fort Worth and Dallas. Stages are scheduled by riders per dollar (staging.priority), so cheap high-value BRT comes early under the same $2.3B/yr budget. Merged over config.json for this scenario only.",
+  "_doc": "The 2 million riders scenario: 2M daily transit trips (each trip counted once, all modes) by 2100. The plan plus the expansion package (arterial BRT grid, SH-114 metro, job-campus BRT, infill stations), the D2 subway, the Red Line on to McKinney, regional rail to Cleburne (scenarios/two_million/extra/), the frequent-service package (edits.csv), better access (15-min feeder buses, bike/scooter to stations, walkable station areas, drop-off) and moderate land use (upzoning around stations, 20% of growth steered to station areas). Parking prices double in real terms by 2050 in today's paid districts and $5/day parking spreads to the densest job centers (15,000+ jobs/km2; cash-out is left out). The D2 subway takes the Green and Orange lines off the downtown mall from 2035, and regional rail runs through Fort Worth and Dallas. Stages are scheduled by riders per dollar (staging.priority), so cheap high-value BRT comes early under the same $2.3B/yr budget. Merged over config.json for this scenario only.",
   "capital_items": [
     {
       "line_id": "XP01",
@@ -17,6 +17,24 @@
       "musd": 275,
       "note": "4-car platforms on the I-30 / FW Blue Line (review 3, R6; built by 2060, as the trunk fills), as on the I-20 Crosstown",
       "year": 2060
+    },
+    {
+      "line_id": "E17",
+      "musd": 275,
+      "year": 2060,
+      "note": "4-car platforms on DNT East (reports/DEEP_REVIEW.md, item 5): about $6M a surface platform, $25M underground"
+    },
+    {
+      "line_id": "E12",
+      "musd": 220,
+      "year": 2060,
+      "note": "longer platforms on the Orange Line (reports/DEEP_REVIEW.md, item 5): about $6M at each of its 37 stations"
+    },
+    {
+      "line_id": "XP05",
+      "musd": 25,
+      "year": 2060,
+      "note": "longer platforms for bi-articulated buses on Stemmons-Brookhollow (reports/DEEP_REVIEW.md, item 5): about $1M a stop"
     }
   ],
   "growth": {
@@ -217,7 +235,11 @@
     "ride_open_track": true,
     "_doc_ride": "ride_open_track: a line runs over track another line has already opened as soon as it is open and joins the line's own open track (review 3: I-30 on the I-20 Crosstown's downtown track from 2043, +12.9k trips in 2045). Nothing is built, so nothing is charged.",
     "enforce_interval": true,
-    "_doc_r3": "Review 3 (R3): fair_share.band_years / band_low: a county that got less than half its population share of the capital committed over the last ten years of budget (deadline stages included) goes next with its best line. enforce_interval: no more than max_km_per_interval of a line opens in one year."
+    "_doc_r3": "Review 3 (R3): fair_share.band_years / band_low: a county that got less than half its population share of the capital committed over the last ten years of budget (deadline stages included) goes next with its best line. enforce_interval: no more than max_km_per_interval of a line opens in one year.",
+    "core_by_plan_except": [
+      "E27"
+    ],
+    "_doc_except": "core_by_plan_except: lines that wait for their turn by value even though they reach downtown. Ross Avenue BRT scores 1.6 trips per $M (reports/DEEP_REVIEW.md, item 4)."
   },
   "ridership": {
     "parking_policy": {
@@ -236,7 +258,7 @@
         "E13",
         "E14",
         "E15",
-        "F03",
+        "F04",
         "E10",
         "E22",
         "F07",

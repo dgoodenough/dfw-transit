@@ -39,7 +39,7 @@ def write_results(ctx, nets, evals):
          "little (`drive.congestion`). *Competitive commute* = transit door-to-door time no more than 1.3x the peak "
          "drive + 5 min (under 90 min, over 2 km). *Jobs in 45 min* = jobs reachable by transit in 45 "
          "minutes by the clock (walking or riding to a station, waiting and riding rail or BRT; local buses only "
-         "as feeders; no perceived extras), averaged over every resident of the nine counties. *Coverage* = residents within "
+         "as feeders; no perceived extras), averaged over every resident of the thirteen counties. *Coverage* = residents within "
          "800 m of a metro/BRT stop or 1.6 km of a commuter rail station. Costs are 2025 USD; shared "
          "track is charged once. All assumptions live in `config.json`.", ""]
 

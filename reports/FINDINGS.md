@@ -157,7 +157,8 @@ puts all transit at 0.71%, so local buses carry about another 0.14 points. Addin
   still below their 2019 shares (Washington and Chicago were over 12%).
 - The model counts commutes only, scaled to all trips. Mode share here is commute share, the
   same measure the Census uses.
-- The model covers nine counties; the Census metro has eleven.
+- The model covered nine counties; the Census metro has eleven. (December 2026: thirteen, with
+  Hunt, Grayson, Cooke and Montague. Wise, the eleventh metro county, is still out.)
 - An earlier version of this entry used search-snippet figures, some from 5-year estimates.
   The table above replaces them.
 
@@ -200,3 +201,4 @@ the comparisons hold, but the absolute numbers are about 4-5% high.)
 - The same look found that the 2 million plan spends $135B of its $172.5B budget by 2100,
   because building stops around 2075 when the project list runs out. Its weakest additions
   are the outer regional rail lines, at 0.4-0.6 daily trips per $1M against a median of 4.6.
+  (Taken out in December 2026 with the 15 weakest BRT lines: see `DEEP_REVIEW.md`.)

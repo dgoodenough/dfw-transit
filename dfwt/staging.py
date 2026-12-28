@@ -642,7 +642,8 @@ def _deadlines(net, rows):
         pnames = {k: v.name for k, v in plan.stations.items()}
         for r in plan.stage_rows:   # the stages that reach a core (metro, BRT, streetcar)
             ln = plan.host_line(r["line_id"])
-            if ln is None or ln.mode == "commuter" or r["kind"] == "via":
+            if ln is None or ln.mode == "commuter" or r["kind"] == "via" \
+                    or r["line_id"] in (sc.get("core_by_plan_except") or []):   # left to its value
                 continue
             try:
                 a, b = sorted(resolve_on(plan, ln, r[c], pnames) for c in ("from_stop", "to_stop"))

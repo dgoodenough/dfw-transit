@@ -639,7 +639,7 @@ $('s-peers').innerHTML = stepHtml('peers');
 const tr = sc => (D.years[sc] || []).map(r => [r.year, r.daily_trips]);
 const yearCard = (y, extra) => `<p><b>${y}.</b> ${extra}</p><p><span class="big pr">${fmt(at('two_million', y, 'daily_trips'))}</span>daily transit trips with the plan, against
   <b style="color:var(--ct)">${fmt(at('current_track', y, 'daily_trips'))}</b> on the current track.</p>`;
-$('s-y2035').innerHTML = yearCard(2035, 'Cheap, fast wins come first: frequent BRT on the busiest arterials, express buses on the freeways, and Fort Worth\'s first metro line.');
+$('s-y2035').innerHTML = yearCard(2035, 'Cheap, fast wins come first: frequent BRT on the busiest arterials, express buses on the freeways, and TEXRail on through south Fort Worth. New metro lines follow from the late 2030s.');
 $('s-y2050').innerHTML = yearCard(2050, 'Downtown subways and metro lines in Dallas and Fort Worth, Arlington on the I-30 / FW Blue Line, and every city over 150,000 served.');
 $('s-y2100').innerHTML = yearCard(2100, 'A regional network: metro, regional rail and a grid of BRT, built one affordable piece at a time.');
 $('s-riders').innerHTML = `<p>The ridership model, calibrated to today's riders, puts the plan at about
@@ -654,7 +654,9 @@ function rangeNote() {
   const lo = Math.min(...net), hi = Math.max(...all);
   return `How much of that is the network? Run today's network with the plan's parking and access policies and it carries about
     ${fmt(mid.ct_policy)}: the network itself multiplies ridership about ${(mid.pr / mid.ct_policy).toFixed(1)} times, and with the policies about
-    ${(mid.pr / mid.ct).toFixed(0)} times. If growth follows the county forecasts out to Collin and Denton, the plan carries about
+    ${(mid.pr / mid.ct).toFixed(0)} times. ${mid.pr_nopolicy ? `Seen from the other side, the same lines with none of the plan's policies (dearer
+    parking, more building near stations, 15-minute local buses, better walking and biking) carry about ${fmt(mid.pr_nopolicy)}, so
+    ${Math.round((1 - mid.pr_nopolicy / mid.pr) * 100)}% of the total depends on them. ` : ''}If growth follows the county forecasts out to Collin and Denton, the plan carries about
     ${fmt((R.county || {}).pr)}; if the region grows more slowly, about ${fmt((R.low || {}).pr)}. Across these cases the plan carries
     about ${Math.floor(lo)}&ndash;${Math.round(hi)} times what the current track would.`;
 }
@@ -819,7 +821,7 @@ const rowsCmp = [
   ['Jobs the average resident reaches in 45 min by transit', fmt(M.ct45_2100), fmt(M.pr45_2100)],
   ['Jobs the average resident reaches in 45 min by car', fmt(M.car45_2100), fmt(M.car45_2100)],
   ['New capital, 2025-2100 (today\'s dollars)', '$0', '$' + at('two_million', 2100, 'capex_busd').toFixed(0) + 'B'],
-  ['Operating cost in 2100, per year', '$' + at('current_track', 2100, 'opex_busd_per_year').toFixed(1) + 'B', '$' + at('two_million', 2100, 'opex_busd_per_year').toFixed(1) + 'B'],
+  ['Operating cost in 2100, per year (local buses included)', '$' + at('current_track', 2100, 'opex_busd_per_year').toFixed(1) + 'B', '$' + at('two_million', 2100, 'opex_busd_per_year').toFixed(1) + 'B'],
 ];
 $('cmp').innerHTML = `<caption class="sr">2100: current track against the proposal</caption><thead><tr><th scope="col">2100</th><th scope="col">Current track</th><th scope="col">The proposal</th></tr></thead>
   <tbody>${rowsCmp.map(([a, b, c]) => `<tr><th scope="row" style="font-weight:500">${a}</th><td class="ct">${b}</td><td class="pr">${c}</td></tr>`).join('')}</tbody>`;
