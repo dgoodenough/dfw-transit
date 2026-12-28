@@ -158,14 +158,16 @@ def _site_text(html, site):
     return html
 
 
-def growth_switch(html, best=False):
+def growth_switch(html, best=False, packed=()):
     """DFW's page with the Growth switch under the plan menu: two links, between docs/map.html and the best case's
-    docs/map-best.html (tools/build_best_case.py), that keep the plan, year and trip. Texas Transit's metro maps have the same."""
+    docs/map-best.html (tools/build_best_case.py), that keep the plan, year and trip. Texas Transit's metro maps have the same.
+    `packed`: how full the best case's over-full lines get (%), for its note."""
     cfg = config.load()
     base = float(demand.Zones(cfg).pop.sum()) / 1e6
     mid, top = (base * growth.interp(t, 2100) for t in (cfg["growth"]["regional_pop"], cfg["growth"]["alt"]["best_pop"]))
     note = (f"Best case: after 2060 the counties keep growing on their own trend, to {top:.1f} million people in 2100 instead of "
-            f"{mid:.1f} million. Same lines and opening years." if best else
+            f"{mid:.1f} million. Same lines and opening years."
+            + (f" With no added service, {len(packed)} lines would be over full by 2100, the worst at {max(packed):.0f}%." if packed else "") if best else
             f"The plan's growth: {mid:.1f} million people in 2100. Best case: {top:.1f} million.")
     links = "".join(f'<a href="{page}"{cur}>{label}</a>' for page, label, cur in
                     (("map.html", "Plan's growth", "" if best else ' aria-current="true"'),
@@ -180,6 +182,18 @@ def growth_switch(html, best=False):
     if html.count(at) != 1 or "data-growth" in html:
         raise ValueError("the map template's year row moved: growth_switch can't place itself")
     return html.replace("</style>", css + "\n</style>", 1).replace(at, block + at)
+
+
+def dfw_page(html, best, lines, full):
+    """The template as DFW's own page: the Growth switch and, for the best case, its data layers' folder.
+    `lines`: the default plan's lines, each with how full it gets (%) under the key `full`."""
+    html = growth_switch(html, best, [p for p in (float(r.get(full) or 0) for r in lines) if p > 100])
+    if best:
+        for a in DFW_TEXT["layers"][:2]:
+            if a not in html:
+                raise ValueError(f"the map template changed: {a!r}")
+            html = html.replace(a, a.replace("layers/", "layers-best/"))
+    return html
 
 
 def write(nets, evals, out_path, site=None, best=False):
@@ -287,12 +301,8 @@ def write(nets, evals, out_path, site=None, best=False):
     if site:
         html = _site_text(html, site)
     else:
-        html = growth_switch(html, best)
-        if best:
-            for a in DFW_TEXT["layers"][:2]:
-                if a not in html:
-                    raise ValueError(f"the map template changed: {a!r}")
-                html = html.replace(a, a.replace("layers/", "layers-best/"))
+        ev = evals.get(cfg.get("default_scenario")) or {"lines": []}
+        html = dfw_page(html, best, ev["lines"], "capacity_used_pct")
     css, js = (open(p, encoding="utf-8").read() for p in SCHEM_FILES)
     html = html.replace("<!--__SCHEMATIC__-->", f"<style>\n{css}</style>\n<script>\n{js}</script>")
     html = html.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))

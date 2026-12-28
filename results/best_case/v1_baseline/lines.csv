@@ -1,0 +1,45 @@
+line_id,name,mode,status,first_year,last_year,km,stops,avg_spacing_km,headway_min,cost_musd,daily_commuters_peak_link,peak_hour_load,capacity_used_pct,passenger_km
+F01,Teal,metro,proposed,2050,2050,30.2,15,2.01,6.0,4357,4246,968,21.5,61490
+F02,Blue,metro,proposed,2040,2045,24.0,14,1.85,6.0,4010,4068,928,20.6,49598
+F03,Orange,metro,proposed,2035,2040,27.0,23,1.23,6.0,7101,3034,692,15.4,53231
+F04,Pink,metro,proposed,2055,2055,21.9,18,1.29,6.0,1522,2671,609,13.5,31450
+F05,Silver,metro,proposed,2055,2060,25.2,7,4.21,6.0,2968,2546,580,12.9,47100
+F06,Red,metro,proposed,2070,2070,13.8,6,2.77,6.0,869,1304,297,6.6,15516
+F07,Purple,metro,proposed,2035,2040,7.7,8,1.09,6.0,845,1805,412,9.1,11485
+E01,BRT,brt,proposed,2060,2065,21.4,12,1.94,8.0,535,519,118,15.8,4753
+E02,3,brt,proposed,2035,2045,21.1,11,2.11,8.0,619,216,49,6.6,2644
+E03,Woodhaven direct,brt,proposed,2060,2065,11.7,7,1.96,8.0,291,98,22,3.0,809
+E04,46,brt,proposed,2055,2060,14.1,9,1.76,8.0,365,901,205,27.4,4232
+E05,TexPress Expansion,commuter,proposed,2035,2040,21.0,7,3.5,20.0,1043,434,99,4.7,5375
+E06,TexRail 3rd exp,commuter,proposed,2060,2065,24.1,8,3.45,20.0,983,897,204,9.7,16979
+E07,SE TexRail,commuter,proposed,2045,2050,28.0,6,5.6,20.0,1178,806,184,8.8,16136
+E08,FTW/Denton,commuter,proposed,2045,2050,56.0,11,5.6,20.0,2325,1270,290,13.8,33080
+E09,Texrail,commuter,existing,2025,2025,42.1,8,6.02,30.0,0,675,154,11.0,21134
+E10,TRE,commuter,existing,2025,2025,54.7,10,6.08,30.0,0,2105,480,34.3,66878
+E11,A Train,commuter,existing,2025,2025,33.9,6,6.78,30.0,0,255,58,4.2,7299
+E12,Orange Line,metro,existing,2025,2025,65.8,30,2.27,15.0,0,5968,1361,75.6,230437
+E13,Green Line,metro,existing,2025,2025,45.7,24,1.99,15.0,0,4070,928,51.5,124116
+E14,Red Line,metro,existing,2025,2025,44.6,25,1.86,15.0,0,3656,833,46.3,71738
+E15,Blue Line,metro,existing,2025,2025,50.3,22,2.4,15.0,0,6114,1394,77.4,180075
+E16,DNT Line - West,metro,proposed,2040,2045,33.2,17,2.08,6.0,6816,9765,2226,49.5,188446
+E17,DNT Line - East,metro,proposed,2045,2050,64.6,35,1.9,6.0,10521,14795,3373,75.0,528583
+E18,Line 76,metro,proposed,2050,2055,45.0,27,1.73,6.0,5820,8853,2019,44.9,247858
+E19,Silver,metro,proposed,2070,2070,87.8,41,2.2,6.0,9442,9205,2099,46.6,261102
+E20,Cotton Belt,metro,existing,2025,2025,44.4,10,4.94,30.0,0,916,209,23.2,25746
+E21,Beltline Line,brt,proposed,2065,2070,147.3,65,2.3,8.0,3527,2157,492,65.6,62836
+E22,Blue Ctd,metro,proposed,2060,2065,69.3,34,2.1,6.0,8618,3262,744,16.5,133840
+E23,Purple line,metro,proposed,2065,2070,93.4,40,2.39,6.0,11262,3121,712,15.8,142991
+E24,FW Crosstown Loop,brt,proposed,2060,2065,64.6,30,2.15,8.0,1472,532,121,16.2,15888
+E25,Collin Commuter,commuter,proposed,2040,2045,18.4,4,6.14,20.0,832,675,154,7.3,11414
+E26,Legacy Line,metro,proposed,2050,2055,21.3,11,2.13,6.0,2858,3077,702,15.6,48735
+E27,Ross Avenue BRT,brt,proposed,2040,2040,12.3,8,1.76,8.0,366,3551,810,108.0,20166
+E28,Forest Lane BRT,brt,proposed,2045,2045,16.1,8,2.3,8.0,444,2375,541,72.2,22470
+E29,Jefferson Blvd BRT,brt,proposed,2045,2050,11.9,6,2.39,8.0,324,444,101,13.5,4166
+E30,Alvarado Line (ROW),commuter,proposed,2035,2040,44.7,8,6.38,20.0,2051,870,198,9.4,17867
+E31,Bowie Line (ROW),commuter,proposed,2070,2070,122.9,9,15.37,20.0,4341,313,71,3.4,8157
+E32,Gainesville Line (ROW),commuter,proposed,2055,2060,119.0,10,13.22,20.0,4306,642,146,7.0,11776
+E33,Sherman Line (ROW),commuter,proposed,2050,2055,92.2,9,11.52,20.0,3507,674,154,7.3,23287
+E34,Terrell Line (ROW),commuter,proposed,2040,2045,55.3,11,5.53,20.0,2453,414,94,4.5,11866
+E35,Ennis Line (ROW),commuter,proposed,2060,2060,54.8,4,18.27,20.0,1779,133,30,1.4,3069
+E36,Waxahachie Line (ROW),commuter,proposed,2065,2070,35.6,4,11.85,20.0,1272,99,22,1.1,3195
+E37,Midlothian Line (ROW),commuter,proposed,2045,2050,28.0,6,5.6,20.0,1202,280,64,3.0,4899

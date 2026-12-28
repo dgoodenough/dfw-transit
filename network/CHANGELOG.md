@@ -625,3 +625,13 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
   average that now includes four rural counties (was 302k).
 - **Budget plan:** 371k in 2050 and 743k in 2100.
 - **Current track:** 178k in 2100.
+
+## v2.17.1 — A best case on the map
+
+- The map has a Growth switch: the plan's growth, or a best case (`docs/map-best.html`). The best case is the plan's
+  own growth to 2060, then the thirteen counties' 2010-2020 trends once they pass it: 18.8M people in 2100 instead of
+  16.4M (`config.json` `growth.alt.best_pop`). It uses the same trends as Texas Transit's best case.
+- Every scenario is evaluated again on it (`tools/build_best_case.py`, `results/best_case/`). Lines, costs and opening
+  years don't change. The 2 million plan carries 2.32M daily trips in 2100 instead of 1.94M; the current track 205k
+  instead of 178k. Nothing differs before 2060.
+- With no added service, eight lines would be over full by 2100, the Beltline Line the most (115%). The page says so.

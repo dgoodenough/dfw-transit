@@ -1,0 +1,60 @@
+line_id,name,mode,status,first_year,last_year,km,stops,avg_spacing_km,headway_min,cost_musd,daily_commuters_peak_link,peak_hour_load,capacity_used_pct,passenger_km
+F01,FW Green,metro,proposed,2042,2048,21.9,14,1.69,5.0,3415,10130,2310,42.8,132811
+F04,FW Orange,metro,proposed,2046,2073,21.6,17,1.35,6.0,4046,4324,986,21.9,64346
+F05,FW Berry,metro,proposed,2052,2064,25.4,8,3.63,5.0,2986,7424,1693,31.3,110510
+F06,FW Red,metro,proposed,2069,2069,13.7,6,2.75,5.0,1663,3797,866,16.0,36233
+F07,FW Purple,metro,proposed,2039,2039,7.6,7,1.27,6.0,1890,2668,608,13.5,15281
+E01,White Settlement BRT,brt,proposed,2069,2069,20.1,12,1.83,6.0,436,1075,245,24.5,10905
+E04,Jacksboro BRT,brt,proposed,2031,2031,14.9,10,1.65,6.0,484,2366,539,53.9,11309
+E07,Mansfield-Denton-Carrollton,commuter,proposed,2025,2074,120.5,22,5.74,10.0,3283,5229,1192,28.4,301687
+E09,TEXRail,commuter,proposed,2025,2030,61.9,15,4.42,10.0,1092,6923,1579,37.6,305136
+E10,TRE,commuter,proposed,2025,2061,174.6,30,6.02,10.0,4585,16792,3829,91.2,770406
+E12,Orange Line,metro,existing,2025,2065,66.2,37,1.84,6.0,2705,26935,6141,102.4,908298
+E13,Green Line,metro,existing,2025,2035,45.7,22,2.18,6.0,508,15721,3584,79.7,475432
+E14,Red Line,metro,proposed,2025,2065,64.6,35,1.9,6.0,2356,16123,3676,81.7,548552
+E15,Blue Line,metro,existing,2025,2052,50.3,25,2.1,6.0,39,19132,4362,96.9,564840
+E16,DNT West,metro,proposed,2047,2047,31.2,17,1.95,5.0,6063,18154,4139,76.6,334261
+E17,DNT East,metro,proposed,2040,2053,63.9,35,1.88,5.5,10532,32118,7323,111.9,1136281
+E18,Las Colinas-Mesquite Line,metro,proposed,2052,2067,45.5,27,1.75,5.0,5676,12714,2899,53.7,370592
+E19,I-20 Crosstown,metro,proposed,2043,2059,72.9,39,1.92,5.0,10484,23772,5420,75.3,692484
+E20,Silver Line,metro,existing,2025,2065,44.5,12,4.04,7.5,78,10710,2442,67.8,299746
+E21,Beltline Line,brt,proposed,2059,2064,147.8,66,2.24,4.5,3512,6707,1529,114.7,243958
+E22,I-30 / FW Blue Line,metro,proposed,2038,2059,83.0,49,1.73,5.0,10643,20219,4610,64.0,677649
+E23,SH-360 Line,metro,proposed,2072,2073,72.1,36,2.06,5.0,8843,7783,1775,32.9,374149
+E24,FW Crosstown Loop,brt,proposed,2031,2054,66.3,30,2.21,6.0,1777,1188,271,27.1,33649
+E26,Legacy Line,metro,proposed,2046,2046,44.7,24,1.94,7.5,1770,10255,2338,65.0,205156
+E27,Ross Avenue BRT,brt,proposed,2068,2068,13.2,8,1.88,5.0,291,5775,1317,109.7,30367
+E28,Forest Lane BRT,brt,proposed,2027,2027,14.7,8,2.09,6.0,491,4973,1134,113.4,50047
+E29,Jefferson Blvd BRT,brt,proposed,2030,2030,11.4,6,2.28,6.0,360,1539,351,35.1,12238
+E37,Midlothian Line,commuter,proposed,2067,2067,29.1,8,4.16,10.0,1174,2321,529,12.6,34865
+E38,SH-121 BRT,brt,proposed,2053,2053,30.0,9,3.75,6.0,715,1816,414,41.4,26268
+E50,Dallas Streetcar,streetcar,existing,2025,2025,3.9,4,1.29,10.0,0,82,19,2.6,251
+E51,M-Line Trolley,streetcar,existing,2025,2025,2.6,5,0.66,10.0,0,822,187,26.0,1405
+XP01,SH-114 Line,metro,proposed,2062,2066,56.7,33,1.77,6.0,7044,19972,4554,101.2,459283
+XP05,Stemmons-Brookhollow BRT,brt,proposed,2029,2029,28.3,22,1.35,6.0,940,5756,1312,98.5,77307
+XP06,Dallas Parkway BRT,brt,proposed,2046,2046,16.8,13,1.4,6.0,471,4938,1126,112.6,40495
+XB01,Northwest Highway BRT,brt,proposed,2053,2053,20.3,16,1.35,8.0,524,3656,834,111.1,39653
+XB02,Buckner Boulevard BRT,brt,proposed,2068,2068,15.5,12,1.41,8.0,392,1551,354,47.2,13568
+XB06,Hampton-Westmoreland BRT,brt,proposed,2065,2065,13.8,10,1.53,8.0,358,590,134,17.9,4363
+XB09,Garland Broadway BRT,brt,proposed,2067,2067,19.2,14,1.48,8.0,435,815,186,24.8,9673
+XB11,Park Boulevard BRT,brt,proposed,2053,2053,16.4,12,1.49,8.0,435,2188,499,66.5,20425
+XB12,Coit Road BRT,brt,proposed,2053,2053,24.5,18,1.44,8.0,636,1828,417,55.6,26846
+XB13,Preston Road BRT,brt,proposed,2046,2046,25.9,20,1.36,8.0,719,1759,401,53.5,36548
+XB14,Spring Creek-Legacy BRT,brt,proposed,2053,2053,18.4,14,1.41,8.0,483,956,218,29.1,11527
+XB15,Frisco Main-Eldorado BRT,brt,proposed,2059,2059,29.2,21,1.46,8.0,723,1265,288,38.5,22767
+XB16,McKinney Lake Forest BRT,brt,proposed,2059,2059,17.5,13,1.46,8.0,449,1207,275,36.7,10916
+XB20,Denton UNT-TWU BRT,brt,proposed,2027,2027,18.4,14,1.42,8.0,627,2027,462,61.6,17156
+XB21,Hurst-Euless-Bedford BRT,brt,proposed,2072,2072,15.8,12,1.44,8.0,410,1525,348,46.4,18421
+XB24,Cooper Street BRT,brt,proposed,2038,2038,16.4,13,1.37,8.0,501,1536,350,46.7,15998
+XB25,Pioneer Parkway BRT,brt,proposed,2038,2038,19.2,14,1.48,8.0,577,1475,336,44.8,18126
+XB27,Hulen-Altamesa BRT,brt,proposed,2064,2064,16.9,12,1.54,8.0,432,1290,294,39.2,13433
+XB33,Denton-Corinth BRT,brt,proposed,2027,2027,9.1,7,1.52,8.0,306,1176,268,35.7,7179
+XB34,Shiloh Road BRT,brt,proposed,2052,2052,21.2,16,1.42,8.0,563,2386,544,72.5,27409
+XB40,McKinney Virginia Parkway BRT,brt,proposed,2060,2060,20.1,13,1.67,8.0,493,823,188,25.0,10492
+XB41,Watauga-Keller BRT,brt,proposed,2052,2052,15.2,11,1.52,8.0,406,2340,534,71.1,17637
+XB42,Denton Tap BRT,brt,proposed,2027,2027,10.5,9,1.31,8.0,370,1503,343,45.7,11525
+XB45,Matlock-Mansfield BRT,brt,proposed,2068,2068,12.8,9,1.6,8.0,334,426,97,12.9,4250
+XE01,I-35E Express,brt,proposed,2027,2027,50.9,5,12.72,7.5,107,3487,795,99.4,83826
+XE02,Mesquite Express,brt,proposed,2032,2032,26.2,3,13.08,15.0,59,0,0,0.0,0
+XE03,McKinney Express,brt,proposed,2032,2032,22.3,3,11.15,15.0,65,0,0,0.0,0
+XB26,Collins-Center BRT,brt,proposed,2052,2052,17.4,12,1.59,8.0,462,1133,258,34.5,9110

@@ -130,7 +130,7 @@ led to thirteen steps, and v2 implements the ones the data supports
 | | v1 plan | v2 plan (budget-constrained) | **2 million riders (default)** |
 |---|---|---|---|
 | Daily transit trips, 2050 (each trip counted once) | 327k | 371k | **882k** |
-| Daily transit trips, 2100 | 630k | 743k | **1.94M** (1.68M if growth follows the county forecasts; 1.20M on the low growth path; 1.06M without the plan's policies) |
+| Daily transit trips, 2100 | 630k | 743k | **1.94M** (2.32M in the best case; 1.68M if growth follows the county forecasts; 1.20M on the low growth path; 1.06M without the plan's policies) |
 | Daily boardings, all modes, 2100 | 1.01M | 1.21M | **3.51M** |
 | Jobs the average resident reaches in 45 min by transit, 2100 (clock time) | 135k | 167k | **295k** |
 | Capital through 2100 (2025 $, lines, stations, garages) | $112.2B | $103.3B | **$111.2B** |
@@ -144,7 +144,8 @@ growth steered to station areas, and parking pricing (downtown prices double by 
 train-hour) and the real 2022 commute flows (LODES), it falls short of 2 million: **about 1.94M daily trips in 2100 on the mid growth path, 1.68M if growth follows
 the county forecasts out to Collin and Denton, 1.2M on the low path**, so read the headline as a range. Today's network with
 no expansion (the current track) carries about 178k in 2100, or 312k with the plan's parking and access policies: the network
-itself multiplies ridership about 6 times, the network and policies together about 11. It stays within the flat $2.3B/yr budget for lines, stations and garages at 2025 peer unit costs that fall 25% by
+itself multiplies ridership about 6 times, the network and policies together about 11. In the map's **best case** (`tools/build_best_case.py`: after 2060 the
+counties keep growing on their own trend, to 18.8M people instead of 16.4M) the same lines carry 2.32M, but eight of them would be over full by 2100 without more service. It stays within the flat $2.3B/yr budget for lines, stations and garages at 2025 peer unit costs that fall 25% by
 2055 as a steady program matures; operations are extra, and count the hours every local bus runs (see `scenarios/two_million/config.json`).
 Ridership is a model estimate calibrated to today's ~80k rail
 boardings; treat the long-range numbers as orders of magnitude.
@@ -228,7 +229,7 @@ scenarios/  alternative plans (v1_baseline, right_sized)
 config.json every model assumption
 dfwt/       the Python model, CLI, map template
 data/       census/LODES zones and OSM extracts (inputs)
-results/    per-scenario CSV outputs (generated)
+results/    per-scenario CSV outputs (generated); best_case/ holds the best case, rebuilt by tools/build_best_case.py (~35 min) after a build
 reports/    RESULTS + VALIDATION (generated), panel review, design standards, known issues
 docs/       the story (index.html), the interactive map (map.html) and its data layers (layers/), generated; published on GitHub Pages
 index.html  redirect so the Pages site root opens docs/
