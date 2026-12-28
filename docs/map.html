@@ -150,6 +150,7 @@ ol.strip li{display:grid;grid-template-columns:28px var(--dw) minmax(0,1fr);min-
 .lo{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:start;font-size:.86rem;cursor:pointer}
 .lo input{margin:2px 0 0}.lo b{font-weight:600}.lo .hint{display:block;font-size:.76rem;line-height:1.35}
 .lo:has(input:disabled){opacity:.5;cursor:default}
+#growth{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;align-self:flex-start}#growth a{padding:6px 12px;font-size:.84rem;font-weight:600;color:var(--sub);text-decoration:none}#growth a[aria-current]{background:var(--ink);color:var(--panel)}
 </style>
 <!-- GoatCounter: pageview counts only, no cookies and no cross-site identifiers. -->
 <script data-goatcounter="https://dgoodenough.goatcounter.com/count"
@@ -167,6 +168,11 @@ ol.strip li{display:grid;grid-template-columns:28px var(--dw) minmax(0,1fr);min-
     <label class="l" for="scen">Plan</label>
     <select id="scen"></select>
   </div>
+  <div class="stack" data-growth>
+    <nav id="growth" aria-label="Growth"><a href="map.html" aria-current="true">Plan's growth</a><a href="map-best.html">Best case</a></nav>
+    <div class="hint">The plan's growth: 16.4 million people in 2100. Best case: 18.8 million.</div>
+  </div>
+  <script>document.getElementById('growth').addEventListener('click', e => { const a = e.target.closest('a'); if (a) a.href = a.href.split('#')[0] + location.hash; });</script>
   <div class="row">
     <span id="year">2025</span>
     <input type="range" id="slider" min="0" max="9" step="1" value="0" aria-label="Year">
