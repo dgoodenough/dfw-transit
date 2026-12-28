@@ -595,3 +595,33 @@ lines serve than the gravity model did.
 
 **Not changed:** jobs reachable in 45 minutes, for plans whose schedule didn't change (it
 doesn't depend on commute flows); population and jobs growth; costs.
+
+## v2.17 — The December 2026 review
+
+Every fix in `reports/DEEP_REVIEW.md`, and four more counties.
+
+**Lines.** The 2 million plan goes from 81 lines to 59.
+- Out: the outer regional rail lines (Ennis, Bowie, Gainesville, Greenville, Weatherford, Sherman) and the 15 weakest suburban BRT lines. Together
+  they cost $23.7B and carried 0.1% of 2100 trips.
+- FW Orange and FW Pink are one line, FW Orange: the Stockyards, downtown and the south side.
+- **UT Arlington** is a new stop on the I-30 / FW Blue Line at Cooper Street, 270 m from the Cooper Street BRT. The Collins-Center BRT pulls into
+  Downtown Arlington. Before, Arlington's buses met only the SH-360 Line and waited for it until the 2070s.
+
+**Thirteen counties.** Cooke, Grayson, Montague and Hunt join the nine: 4,483 block groups and 3,456,241 commutes (2022 LODES).
+`tools/build_zones.py` rebuilds the zones. 2025 still gives 80,293 rail boardings, so nothing was recalibrated.
+
+**Local buses cost what they run.** They are charged by bus-hour, today's grid included, instead of $6 a boarding.
+This raises every plan's operating cost: the 2 million plan's from $4.9B to $6.1B a year in 2100, the budget plan's from $2.7B to $3.7B.
+
+**Crowding.** From 2060: longer trains on DNT East and the Orange Line, longer buses on Stemmons-Brookhollow, and more frequent service on
+DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full in 2100 (was 146%).
+
+**Diagram.** Two stretches are drawn dead straight whatever crosses them (`AXIS_FIXED`): Main / Terminal - La Gran Plaza, and Pacific Avenue downtown.
+`tools/redraw_diagram.py` redraws it without evaluating the plans again.
+
+**Headline numbers.**
+- **2 million riders:** about 882k daily trips in 2050 and **1.94M in 2100** (was 890k and 1.90M), for **$111.2B** (was $135.0B). That is 1.68M if growth
+  follows the county forecasts, 1.20M on the low growth path and 1.06M without the plan's policies. It reaches about 295k jobs in 45 minutes, an
+  average that now includes four rural counties (was 302k).
+- **Budget plan:** 371k in 2050 and 743k in 2100.
+- **Current track:** 178k in 2100.

@@ -88,10 +88,15 @@ def _simplify(pts, tol):
 
 def _station_index(net):
     """station name -> station id, among stations some line serves (where platforms of several
-    modes share a name, the one most lines serve)."""
+    modes share a name, the one that opens first, then the one most lines serve: the trip from Dallas to
+    Fort Worth Central starts from today's TRE station, not the later metro one)."""
+    first = {}
+    for ln in net.lines.values():
+        for s, y in zip(ln.stop_ids, ln.stop_years):
+            first[s] = min(y, first.get(s, y))
     n_lines = collections.Counter(s for ln in net.lines.values() for s in set(ln.stop_ids))
     out = {}
-    for sid in sorted(n_lines, key=lambda s: (-n_lines[s], s)):
+    for sid in sorted(n_lines, key=lambda s: (max(first[s], net.cfg["existing_year"]), -n_lines[s], s)):
         out.setdefault(net.stations[sid].name, sid)
     return out
 

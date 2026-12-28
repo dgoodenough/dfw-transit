@@ -1,10 +1,36 @@
 # Review of the DFW plan, December 2026
 
 What was read: the ridership, growth and staging code, all 81 lines of the 2 million plan, and the story, map, diagram and generated-networks
-pages (desktop and phone). Nothing in the plan or the site was changed. All 170 tests ran (166 passed, 4 skipped) and no page threw a script error.
+pages (desktop and phone). All 170 tests ran (166 passed, 4 skipped) and no page threw a script error. The figures below are the plan as it was then.
 
 **In short:** the main rail lines hold up. A fifth of the money buys almost no riders, the feeder buses that make the plan work
 are badly undercosted, and nearly half of the 2100 riders come from policies rather than track.
+
+## What was done about it (v2.17)
+
+| | Before | After |
+|---|---|---|
+| Lines in the plan | 81 | 59 |
+| Built by 2100 | $135.0B | **$111.2B** |
+| Daily trips, 2100 | 1.90M | **1.94M** |
+| Without the plan's policies | 1.05M | 1.06M |
+| Running cost, 2100 | $4.9B a year | **$6.1B a year** (every local bus counted) |
+| Fullest line, 2100 | 146% | 96% |
+
+1. **Weak lines:** all 21 are out. The six outer rail lines were tested again with four more counties and stayed out (last section).
+2. **Bus costs:** local buses are now charged by the hours they run, checked against the hours run in 2025 (3.7M in the model, 3.6M counted).
+3. **Policies:** the story says what the lines carry without them (1.06M, so 45% of riders depend on them).
+4. **Order:** FW Orange and FW Pink are one line, opening in 2046. Cooper Street and Pioneer Parkway open in 2038 (were 2077), Collins-Center in 2052.
+   They were late because they met only the SH-360 Line. A new UT Arlington stop on the I-30 Line, and Collins Street buses that pull into Downtown
+   Arlington, connect them. Stemmons-Brookhollow opens in 2029 (was 2055); Northwest Highway only moves to 2053. The Hurst-Euless-Bedford
+   line still waits until 2072, because it meets no other line before the SH-360 Line.
+5. **Crowding:** longer trains on DNT East and the Orange Line, longer buses on Stemmons-Brookhollow, and more frequent service on DNT East, Beltline, Ross
+   Avenue and Dallas Parkway from 2060. The map marks lines over 85% full.
+6. **Shared track waits:** not changed; still in `KNOWN_ISSUES.md`.
+
+Of the pages: the map opens on 2050 and leads with trips, controls are larger, a planned trip goes in the address bar, the high-speed line sentence is
+corrected, and the diagram is redrawn. Checking the story again turned up one more error, also fixed: it said Dallas to Fort Worth has no
+trip today, though the TRE runs it.
 
 ## What to fix, most important first
 
@@ -109,4 +135,3 @@ region, which is generous: on their own 2010-2020 trends these counties would gr
 ## Not checked
 
 Street-level alignments, whether stations are buildable, outside figures quoted in the story, and map backgrounds (blocked here).
-The build order was not re-optimised after the cuts.

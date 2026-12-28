@@ -172,8 +172,9 @@ AXIS_CROSS = True     # ... and an edge whose laying pushes one line across anot
 AXIS_FIRM, AXIS_FIRM_N = 0.08, 12   # ... except a firm stroke, a very straight one of many stations: the others give way to it,
 AXIS_FIRM_DP = 40.0   # and its edges keep to the axis this many times as hard (AXIS_DP), and are never bent
 # Stretches of the default plan drawn dead straight whatever crosses them, laid first as firm strokes:
-# (line, from station, to station, axis). The owner asked for this one.
-AXIS_FIXED = (("F04", "Main / Terminal", "La Gran Plaza", 2),)
+# (line, from station, to station, axis). The owner asked for the first; the second is Pacific Avenue, where the
+# Red and Blue Lines were drawn looping back on themselves.
+AXIS_FIXED = (("F04", "Main / Terminal", "La Gran Plaza", 2), ("E14", "West End", "Pearl/Arts District", 1))
 AXIS_KEEP = 0.6      # a stroke that can lay less than this share of its edges is left free
 AXIS_DP = 1.0         # directions of axis edges pay this per 45 degrees off the axis (VARIANTS)
 SMOOTH_W = 4.0        # a chain's course: its direction over +-this much (layout units)
@@ -1086,7 +1087,7 @@ def _assign(lay, X, chains, key, L, through=None, axes=None, axis_dp=AXIS_DP):
         if len(es) == 1 and (ci, 0) in ports and (ci, 1) in ports:
             # a single edge between two junctions: the ports may disagree -> one bend
             d0, d1 = ports[(ci, 0)], (ports[(ci, 1)] + 4) % 8
-            if d0 != d1 and min((d0 - d1) % 8, (d1 - d0) % 8) <= 2:
+            if d0 != d1 and min((d0 - d1) % 8, (d1 - d0) % 8) <= 2 and es[0] not in firm:
                 cd = None
                 ed = lay.edges[es[0]]
                 fwd = ed["a"] == nodes[0]
@@ -1809,7 +1810,7 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
     # at a time (west to east); a few that still cause trouble are given up
     failed, later = set(), set()
     for it in range(N_STRAIGHTEN):
-        allc = {e: c for e, c in candidates().items() if e not in failed}
+        allc = {e: c for e, c in candidates().items() if e not in failed and e not in lay.firm}
         cand = {e: c for e, c in allc.items() if e not in later}
         few = not cand
         cand = cand or allc
@@ -2001,7 +2002,7 @@ def _unsharp(lay, X, log=None):
         if not sharp:
             break
         changed = False
-        for e in sorted(sharp):
+        for e in sorted(sharp - getattr(lay, "firm", set())):
             ed = lay.edges[e]
             a, b = ed["a"], ed["b"]
             old = ed["bend"]
