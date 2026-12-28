@@ -49,14 +49,20 @@ class DeepReviewTests(unittest.TestCase):
     def test_deadlines_are_met(self):
         self.assertEqual([f for f in staging.check(self.net) if f[1] in ("DEADLINE_MISSED", "OVER_BUDGET")], [])
 
-    def test_the_best_lines_do_not_wait_for_their_county(self):
-        # item 4: Arlington's BRT, among the best lines in the plan, used to open in 2075-77
+    def test_the_best_lines_open_by_2055(self):
         vals = {r["line_id"]: float(r["value_per_musd"]) for r in self._rows("line_values.csv")}
-        floor = self.cfg["staging"]["fair_share"]["skip_above"]
-        best = [self.net.lines[k] for k, v in vals.items() if v >= floor and k in self.net.lines]
-        self.assertTrue(best)
-        late = {ln.name: ln.first_year for ln in best}
-        self.assertEqual({k: y for k, y in late.items() if y > 2060}, {})
+        late = {self.net.lines[k].name: self.net.lines[k].first_year for k, v in vals.items()
+                if v >= 7 and k in self.net.lines and self.net.lines[k].first_year > 2055}
+        self.assertEqual(late, {})
+
+    def test_arlington_buses_meet_the_rail_line(self):
+        # item 4: they met only the SH-360 Line, so they waited for it until 2075-77
+        rail = self.net.lines["E22"]
+        self.assertIn("UT Arlington", [self.net.stations[s].name for s in rail.stop_ids])
+        self.assertIn("X398", self.net.lines["XB26"].stop_ids)   # Collins buses pull into Downtown Arlington
+        self.assertEqual(self.net.lines["XB24"].first_year, 2038)        # Cooper Street, Arlington's best bus line
+        for k in ("XB25", "XB26"):
+            self.assertLessEqual(self.net.lines[k].first_year, 2055, self.net.lines[k].name)
 
     @staticmethod
     def _rows(name):

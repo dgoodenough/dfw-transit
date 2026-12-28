@@ -29,6 +29,12 @@
       "musd": 220,
       "year": 2060,
       "note": "longer platforms on the Orange Line (reports/DEEP_REVIEW.md, item 5): about $6M at each of its 37 stations"
+    },
+    {
+      "line_id": "XP05",
+      "musd": 25,
+      "year": 2060,
+      "note": "longer platforms for bi-articulated buses on Stemmons-Brookhollow (reports/DEEP_REVIEW.md, item 5): about $1M a stop"
     }
   ],
   "growth": {
@@ -88,8 +94,7 @@
     "fair_share": {
       "ratio": 1.0,
       "band_years": 10,
-      "band_low": 0.5,
-      "skip_above": 7
+      "band_low": 0.5
     },
     "min_starter_stops": 8,
     "deadlines": [
@@ -234,8 +239,7 @@
     "core_by_plan_except": [
       "E27"
     ],
-    "_doc_except": "core_by_plan_except: lines that wait for their turn by value even though they reach downtown. Ross Avenue BRT scores 1.6 trips per $M (reports/DEEP_REVIEW.md, item 4).",
-    "_doc_skip": "fair_share.skip_above: lines worth at least this many daily trips per $M (about the best quarter) go ahead of the county balance, in value order (reports/DEEP_REVIEW.md, item 4)."
+    "_doc_except": "core_by_plan_except: lines that wait for their turn by value even though they reach downtown. Ross Avenue BRT scores 1.6 trips per $M (reports/DEEP_REVIEW.md, item 4)."
   },
   "ridership": {
     "parking_policy": {

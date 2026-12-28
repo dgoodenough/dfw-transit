@@ -102,7 +102,6 @@ XB20,1,starter,XS0302,XS0314,2065,,,,,expansion lever (hand-staged)
 XB21,1,starter,XS0315,XS0325,2075,,,,,expansion lever (hand-staged)
 XB24,1,starter,XS0342,XS0354,2065,,,,,expansion lever (hand-staged)
 XB25,1,starter,XS0355,XS0366,2065,,,,,expansion lever (hand-staged)
-XB26,1,starter,XS0367,XS0377,2070,,,,,expansion lever (hand-staged)
 XB27,1,starter,S028,X538,2070,,,,,expansion lever (hand-staged)
 XB33,1,starter,X095,XS0450,2085,,,,,expansion lever (hand-staged)
 XB34,1,starter,XS0451,XS0463,2080,,,,,expansion lever (hand-staged)
@@ -120,3 +119,4 @@ XP06,1,starter,X220,X502,2065,,,,,expansion lever (hand-staged)
 XE01,1,starter,X588,X187,2030,,,,,review 2 (D3): an early express for Ellis County
 XE02,1,starter,X275,X141,2030,,,,,review 2 (D2/D3): Mesquite served early
 XE03,1,starter,X500,X125,2030,,,,,review 2 (D2/D3): McKinney served early
+XB26,1,starter,XS0367,XS0377,2070,,,,,expansion lever (hand-staged)

@@ -39,7 +39,7 @@ CONNECTIONS = [
     ("Bishop Arts District", "Deep Ellum", "Bishop Arts to Deep Ellum",
      "Jefferson Boulevard BRT from 2030 and the Green Line: two of Dallas's night-out districts, with late-night service to about 2 a.m."),
     ("Union Station", "Fort Worth Central", "Downtown Dallas to downtown Fort Worth",
-     "TRE trains, faster and more often, and the I-30 / FW Blue Line through Arlington. A separate statewide plan adds a high-speed link between the two downtowns late in the century; this plan does not count on it."),
+     "TRE trains, faster and more often, and the I-30 / FW Blue Line through Arlington. A separate statewide plan adds a high-speed link between the two downtowns later on; this plan does not count on it."),
 ]
 
 

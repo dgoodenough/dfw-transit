@@ -72,10 +72,11 @@ drop_line,E02,,,"Riverside-Forest Hill BRT left out: almost no riders for its co
 drop_line,F03,,,FW Orange merged into FW Pink (same trunk) and FW Purple (same Medical District branch): without it the network loses 39 trips a day
 set_line,F04,name,FW Orange,takes the Orange name: the Stockyards - downtown - south side trunk
 set_line,F04,color,#df8600,FW Orange's color
-set_headway,E17,2060,6,"every 6 min from 2060: 146% full in 2100 at 7.5 min (reports/DEEP_REVIEW.md, item 5)"
-set_headway,E21,2060,5,"every 5 min from 2060: 109% full at 6 min (reports/DEEP_REVIEW.md, item 5)"
+set_headway,E17,2060,5.5,"every 5.5 min from 2060: 146% full in 2100 at 7.5 min (reports/DEEP_REVIEW.md, item 5)"
+set_headway,E21,2060,4.5,"every 4.5 min from 2060: 109% full at 6 min, 103% at 5 (reports/DEEP_REVIEW.md, item 5)"
 set_headway,E27,2060,5,"every 5 min from 2060: full at 6 min (reports/DEEP_REVIEW.md, item 5)"
 set_headway,XP05,2060,6,"every 6 min from 2060: 112% full at 8 min (reports/DEEP_REVIEW.md, item 5)"
 set_headway,XP06,2060,6,"every 6 min from 2060: 102% full at 8 min (reports/DEEP_REVIEW.md, item 5)"
 set_line,E17,capacity_factor,1.333,"4-car trains: 146% full in 2100 with 3 cars (reports/DEEP_REVIEW.md, item 5)"
 set_line,E12,capacity_factor,1.333,"longer trains: 111% full in 2100 (reports/DEEP_REVIEW.md, item 5)"
+set_line,XP05,capacity_factor,1.333,"longer (bi-articulated) buses: still 112% full in 2100 at 6 min, and more frequent ones only draw riders off Ross Avenue (reports/DEEP_REVIEW.md, item 5)"

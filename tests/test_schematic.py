@@ -105,7 +105,7 @@ class SchematicLayoutTests(unittest.TestCase):
         # to at John W Carpenter / Freeport and Parkridge)
         turns = schematic.sharp_turns(self.lay, {self.lay.default, "plan"})
         self.assertEqual([t for t in turns if t[3] == 180], [], turns)
-        self.assertLessEqual(len(turns), 3, turns)
+        self.assertLessEqual(len({t[2] for t in turns}), 3, turns)      # corners, however many lines share one
         self.assertEqual([t for t in turns if t[1] == "XP01"], [], turns)
 
     def test_airport_lines_keep_their_real_order(self):

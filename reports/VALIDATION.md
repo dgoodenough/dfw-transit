@@ -311,8 +311,8 @@ info DANGLING: 8, info LONG_STUB: 3, info NEAR_MISS: 9, info SPACING: 255, info 
 - **DANGLING** FW Red: terminus Benbrook has no transfer within 600 m
 - **DANGLING** White Settlement BRT: terminus Lockheed Gate has no transfer within 600 m
 - **DANGLING** Riverside-Forest Hill BRT: terminus Melinda / California has no transfer within 600 m
-- **DANGLING** DNT West: terminus Elsie Faye Heggins / M Wright has no transfer within 600 m
 - **DANGLING** DNT West: terminus Frankford / Vail has no transfer within 600 m
+- **DANGLING** DNT West: terminus Elsie Faye Heggins / M Wright has no transfer within 600 m
 - **DANGLING** SH-360 Line: terminus Lake Port Village has no transfer within 600 m
 - **NEAR_MISS** Fort Worth Central and Fort Worth T&P are 832 m apart with no transfer link
 - **NEAR_MISS** Pennsylvania / Main and Pennsylvania / Henderson are 780 m apart with no transfer link
@@ -334,7 +334,7 @@ info DANGLING: 8, info LONG_STUB: 3, info NEAR_MISS: 9, info SPACING: 255, info 
 - **STAGE_DRIFT** E18: 26 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E19: 38 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E21: 65 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E22: 28 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
+- **STAGE_DRIFT** E22: 29 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E23: 28 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E24: 30 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E25: 4 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
@@ -364,15 +364,14 @@ info SPACING: 57, warn STAGE_TOO_BIG: 6
 
 ## `right_sized`
 
-info DANGLING: 8, info LONG_STUB: 3, info NEAR_MISS: 9, info SPACING: 330, info STAGE_DRIFT: 31, warn CURVE_RADIUS: 14, warn HAIRPIN: 1, warn INTERVAL_TOO_BIG: 5, warn STAGE_TOO_BIG: 15
+info DANGLING: 8, info LONG_STUB: 3, info NEAR_MISS: 9, info SPACING: 329, info STAGE_DRIFT: 31, warn CURVE_RADIUS: 14, warn HAIRPIN: 1, warn INTERVAL_TOO_BIG: 5, warn STAGE_TOO_BIG: 15
 
 ## `two_million`
 
-info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, info STAGE_DRIFT: 72, warn CURVE_RADIUS: 22, warn HAIRPIN: 10, warn INTERVAL_TOO_BIG: 8, warn STAGE_TOO_BIG: 17
+info DANGLING: 37, info LONG_STUB: 6, info NEAR_MISS: 18, info SPACING: 344, info STAGE_DRIFT: 55, warn CURVE_RADIUS: 17, warn HAIRPIN: 8, warn INTERVAL_TOO_BIG: 8, warn STAGE_TOO_BIG: 14
 
 ### warn
 
-- **HAIRPIN** Riverside-Forest Hill BRT: reverses direction (180 deg) at Forest Hill Drive / Horton
 - **HAIRPIN** Mansfield-Denton-Carrollton: reverses direction (156 deg) at Downtown Denton Transit Center
 - **HAIRPIN** TRE: reverses direction (175 deg) at Alvarado
 - **HAIRPIN** TRE: reverses direction (180 deg) at Fort Worth T&P
@@ -381,10 +380,8 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **HAIRPIN** Stemmons-Brookhollow BRT: reverses direction (179 deg) at Walnut Hill / Stemmons
 - **HAIRPIN** Frisco Main-Eldorado BRT: reverses direction (166 deg) at Frisco Main St
 - **HAIRPIN** Shiloh Road BRT: reverses direction (178 deg) at SpringPark
-- **HAIRPIN** Watauga-Keller BRT: reverses direction (179 deg) at Beach / Basswood
 - **CURVE_RADIUS** FW Green: 1 curves tighter than 150 m (tightest 86 m)
-- **CURVE_RADIUS** FW Orange: 3 curves tighter than 150 m (tightest 91 m)
-- **CURVE_RADIUS** FW Pink: 3 curves tighter than 150 m (tightest 120 m)
+- **CURVE_RADIUS** FW Orange: 3 curves tighter than 150 m (tightest 120 m)
 - **CURVE_RADIUS** FW Berry: 1 curves tighter than 150 m (tightest 43 m)
 - **CURVE_RADIUS** FW Red: 3 curves tighter than 150 m (tightest 65 m)
 - **CURVE_RADIUS** FW Purple: 2 curves tighter than 150 m (tightest 55 m)
@@ -398,12 +395,8 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **CURVE_RADIUS** I-30 / FW Blue Line: 5 curves tighter than 150 m (tightest 83 m)
 - **CURVE_RADIUS** SH-360 Line: 6 curves tighter than 150 m (tightest 37 m)
 - **CURVE_RADIUS** Legacy Line: 2 curves tighter than 150 m (tightest 50 m)
-- **CURVE_RADIUS** Gainesville Line: 2 curves tighter than 175 m (tightest 34 m)
-- **CURVE_RADIUS** Sherman Line: 1 curves tighter than 175 m (tightest 66 m)
 - **CURVE_RADIUS** SH-114 Line: 20 curves tighter than 150 m (tightest 28 m)
 - **CURVE_RADIUS** Stemmons-Brookhollow BRT: 1 curves tighter than 25 m (tightest 22 m)
-- **CURVE_RADIUS** Weatherford Line: 4 curves tighter than 175 m (tightest 126 m)
-- **CURVE_RADIUS** Greenville Line: 6 curves tighter than 175 m (tightest 118 m)
 - **STAGE_TOO_BIG** TRE: stage 1 is 54.2 km (limit 50 km for commuter)
 - **STAGE_TOO_BIG** Orange Line: stage 1 is 66.2 km (limit 15 km for metro)
 - **STAGE_TOO_BIG** Green Line: stage 1 is 45.7 km (limit 15 km for metro)
@@ -412,22 +405,19 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **STAGE_TOO_BIG** Blue Line: stage 1 is 50.3 km (limit 15 km for metro)
 - **INTERVAL_TOO_BIG** DNT West: 2047: 31.2 km opens in one interval (limit 25 km for metro)
 - **STAGE_TOO_BIG** Las Colinas-Mesquite Line: stage 1 is 18.0 km (limit 15 km for metro)
+- **INTERVAL_TOO_BIG** I-20 Crosstown: 2059: 54.5 km opens in one interval (limit 25 km for metro)
 - **STAGE_TOO_BIG** Silver Line: stage 1 is 44.5 km (limit 15 km for metro)
 - **STAGE_TOO_BIG** Beltline Line: stage 8 is 27.4 km (limit 25 km for brt)
 - **STAGE_TOO_BIG** Beltline Line: stage 9 is 25.1 km (limit 25 km for brt)
 - **INTERVAL_TOO_BIG** I-30 / FW Blue Line: 2038: 29.9 km opens in one interval (limit 25 km for metro)
 - **STAGE_TOO_BIG** SH-360 Line: stage 2 is 17.8 km (limit 15 km for metro)
-- **INTERVAL_TOO_BIG** SH-360 Line: 2075: 34.3 km opens in one interval (limit 25 km for metro)
+- **INTERVAL_TOO_BIG** SH-360 Line: 2072: 44.8 km opens in one interval (limit 25 km for metro)
+- **INTERVAL_TOO_BIG** SH-360 Line: 2073: 27.4 km opens in one interval (limit 25 km for metro)
 - **STAGE_TOO_BIG** FW Crosstown Loop: stage 5 is 29.1 km (limit 25 km for brt)
 - **STAGE_TOO_BIG** Legacy Line: stage 1 is 44.7 km (limit 15 km for metro)
 - **INTERVAL_TOO_BIG** Legacy Line: 2046: 44.7 km opens in one interval (limit 25 km for metro)
-- **STAGE_TOO_BIG** Gainesville Line: stage 2 is 89.7 km (limit 50 km for commuter)
-- **INTERVAL_TOO_BIG** Gainesville Line: 2083: 107.4 km opens in one interval (limit 80 km for commuter)
-- **STAGE_TOO_BIG** Sherman Line: stage 2 is 58.5 km (limit 50 km for commuter)
-- **INTERVAL_TOO_BIG** Sherman Line: 2078: 85.4 km opens in one interval (limit 80 km for commuter)
 - **STAGE_TOO_BIG** SH-121 BRT: stage 1 is 25.4 km (limit 25 km for brt)
-- **STAGE_TOO_BIG** Greenville Line: stage 1 is 54.7 km (limit 50 km for commuter)
-- **INTERVAL_TOO_BIG** SH-114 Line: 2065: 35.1 km opens in one interval (limit 25 km for metro)
+- **INTERVAL_TOO_BIG** SH-114 Line: 2062: 35.1 km opens in one interval (limit 25 km for metro)
 - **STAGE_TOO_BIG** Stemmons-Brookhollow BRT: stage 1 is 28.3 km (limit 25 km for brt)
 
 ### info
@@ -437,10 +427,8 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** FW Green: long 2.8 km gap Arlington Heights -> Ridglea Hills (band 0.5-2.5)
 - **SPACING** FW Orange: short 0.5 km gap Stockyards North -> Stockyards Main (band 0.5-2.5)
 - **SPACING** FW Orange: short 0.4 km gap S Main -> Pennsylvania / Main (band 0.5-2.5)
-- **SPACING** FW Pink: short 0.5 km gap Stockyards North -> Stockyards Main (band 0.5-2.5)
-- **SPACING** FW Pink: short 0.4 km gap S Main -> Pennsylvania / Main (band 0.5-2.5)
-- **SPACING** FW Pink: long 2.6 km gap John Peter Smith -> Hemphill/Berry (band 0.5-2.5)
-- **SPACING** FW Pink: long 4.7 km gap La Gran Plaza -> Everman North (band 0.5-2.5)
+- **SPACING** FW Orange: long 2.6 km gap John Peter Smith -> Hemphill/Berry (band 0.5-2.5)
+- **SPACING** FW Orange: long 4.7 km gap La Gran Plaza -> Everman North (band 0.5-2.5)
 - **SPACING** FW Berry: long 5.2 km gap Lake Worth -> Fair Oaks (band 0.5-2.5)
 - **SPACING** FW Berry: long 5.4 km gap Fair Oaks -> TCC Trinity River (band 0.5-2.5)
 - **SPACING** FW Berry: long 3.9 km gap Pennsylvania / Henderson -> Hemphill/Berry (band 0.5-2.5)
@@ -457,15 +445,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** White Settlement BRT: long 2.1 km gap White Settlement -> Las Vegas / Western Hills (band 0.3-1.6)
 - **SPACING** White Settlement BRT: long 2.1 km gap Las Vegas / Western Hills -> Las Vegas Trail (band 0.3-1.6)
 - **SPACING** White Settlement BRT: long 2.1 km gap Clifford / Las Vegas -> Lockheed Gate (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 1.9 km gap Six Points -> Riverside Drive (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 2.0 km gap Riverside Drive -> Riverside / US-287 (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 2.0 km gap Riverside / US-287 -> Riverside / Maddox (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 2.0 km gap Riverside / Maddox -> Berry / Riverside (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 2.2 km gap Berry / Riverside -> Forest Hill (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 1.8 km gap Forest Hill -> Wichita / Mansfield Highway (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 1.8 km gap Forest Hill Drive / Horton -> Tarrant County College South Campus (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 4.0 km gap Tarrant County College South Campus -> Loop 820 / Forest Hill Drive (band 0.3-1.6)
-- **SPACING** Riverside-Forest Hill BRT: long 2.1 km gap Loop 820 / Forest Hill Drive -> Melinda / California (band 0.3-1.6)
 - **SPACING** Jacksboro BRT: long 2.3 km gap Rosedale / Henderson -> Fort Worth T&P (band 0.3-1.6)
 - **SPACING** Jacksboro BRT: long 1.8 km gap TCC Trinity River -> Fort Worth (band 0.3-1.6)
 - **SPACING** Jacksboro BRT: long 1.8 km gap Fort Worth -> Jacksboro / 21st Street (band 0.3-1.6)
@@ -662,14 +641,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** Jefferson Blvd BRT: long 2.4 km gap Bishop Arts District -> Jefferson / 10th Street (band 0.3-1.6)
 - **SPACING** Jefferson Blvd BRT: long 2.4 km gap Jefferson / 10th Street -> Jefferson / Westmoreland (band 0.3-1.6)
 - **SPACING** Jefferson Blvd BRT: long 2.4 km gap Jefferson / Westmoreland -> Cockrell Hill Road (band 0.3-1.6)
-- **SPACING** Bowie Line: long 44.8 km gap Bowie -> Decatur (band 2.5-16)
-- **SPACING** Bowie Line: long 38.5 km gap Decatur -> Bonds Ranch / Saginaw Boulevard (band 2.5-16)
-- **SPACING** Bowie Line: short 1.8 km gap Meacham / Terminal -> Long / Deen (band 2.5-16)
-- **SPACING** Gainesville Line: long 30.2 km gap Gainesville -> Sanger (band 2.5-16)
-- **SPACING** Gainesville Line: long 56.0 km gap Sanger -> Lakemont / Berkshire Lake (band 2.5-16)
-- **SPACING** Gainesville Line: short 2.2 km gap 36th Street / Deen -> 28th Street / Decatur Avenue (band 2.5-16)
-- **SPACING** Sherman Line: long 38.8 km gap Celina -> Sherman (band 2.5-16)
-- **SPACING** Ennis Line: long 37.3 km gap Hutchins -> Ennis (band 2.5-16)
 - **SPACING** Midlothian Line: short 1.3 km gap Main / Freeman -> I-20 / Oriole (band 2.5-16)
 - **SPACING** Midlothian Line: short 1.1 km gap Oak Cliff -> Westmoreland (band 2.5-16)
 - **SPACING** SH-121 BRT: long 7.5 km gap McKinney -> McKinney South (band 0.3-1.6)
@@ -688,13 +659,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** SH-114 Line: long 3.3 km gap SH-114 / Southmost -> Westlake (band 0.5-2.5)
 - **SPACING** SH-114 Line: long 3.4 km gap Westlake -> Trophy Club (band 0.5-2.5)
 - **SPACING** SH-114 Line: long 2.8 km gap Trophy Club -> Roanoke (band 0.5-2.5)
-- **SPACING** Coppell-Lewisville BRT: long 2.0 km gap Cypress Waters -> Bethel Road (band 0.3-1.6)
-- **SPACING** Coppell-Lewisville BRT: long 1.7 km gap Bethel Road -> Bethel Road / Freeport (band 0.3-1.6)
-- **SPACING** Coppell-Lewisville BRT: long 1.8 km gap Coppell North -> Business 121 / Edmonds (band 0.3-1.6)
-- **SPACING** Coppell-Lewisville BRT: long 2.1 km gap Round Grove / Edmonds -> Vista Ridge (band 0.3-1.6)
-- **SPACING** Coppell-Lewisville BRT: long 2.0 km gap Vista Ridge -> Edmonds Lane (band 0.3-1.6)
-- **SPACING** Coppell-Lewisville BRT: long 2.1 km gap Edmonds Lane -> Lewisville South (band 0.3-1.6)
-- **SPACING** Coppell-Lewisville BRT: long 1.6 km gap Lewisville South -> Business 121 / Bellaire (band 0.3-1.6)
 - **SPACING** Stemmons-Brookhollow BRT: long 1.8 km gap Inwood/Love Field -> Mockingbird / Forest Park (band 0.3-1.6)
 - **SPACING** Stemmons-Brookhollow BRT: long 1.7 km gap Stemmons / Manana -> Walnut Hill / Stemmons (band 0.3-1.6)
 - **SPACING** Stemmons-Brookhollow BRT: long 1.6 km gap Walnut Hill / Stemmons -> Stemmons (band 0.3-1.6)
@@ -709,12 +673,9 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** Buckner Boulevard BRT: long 1.6 km gap Garland Road / Casa Linda Plaza -> Buckner Boulevard / Oates (band 0.3-1.6)
 - **SPACING** Buckner Boulevard BRT: long 1.6 km gap Buckner Boulevard / Oates -> Buckner Boulevard / Peavy (band 0.3-1.6)
 - **SPACING** Buckner Boulevard BRT: long 1.8 km gap Buckner -> Murdock Road (band 0.3-1.6)
-- **SPACING** Illinois-Lake June BRT: long 1.8 km gap Cockrell Hill Road / Illinois -> Westmoreland (band 0.3-1.6)
 - **SPACING** Hampton-Westmoreland BRT: long 1.8 km gap Bickers / Hampton -> Hampton / Commerce (band 0.3-1.6)
 - **SPACING** Hampton-Westmoreland BRT: long 1.8 km gap Hampton / Colorado -> Hampton / 12th Street (band 0.3-1.6)
 - **SPACING** Hampton-Westmoreland BRT: long 1.8 km gap Hampton / 12th Street -> Hampton (band 0.3-1.6)
-- **SPACING** Kiest-Ledbetter BRT: long 1.6 km gap Kiest / Cockrell Hill Road -> Kiest / Boulder (band 0.3-1.6)
-- **SPACING** Kiest-Ledbetter BRT: long 1.7 km gap Kiest -> VA Medical Center (band 0.3-1.6)
 - **SPACING** Garland Broadway BRT: long 2.3 km gap 1st Street / Castle -> Garland (band 0.3-1.6)
 - **SPACING** Park Boulevard BRT: long 1.7 km gap Park / Mira Vista -> Winding Hollow / Park (band 0.3-1.6)
 - **SPACING** Park Boulevard BRT: long 1.7 km gap Winding Hollow / Park -> Preston Park Boulevard (band 0.3-1.6)
@@ -738,32 +699,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** McKinney Lake Forest BRT: long 1.7 km gap Eldorado / Lake Forest Drive -> Lake Forest Drive / Highlands (band 0.3-1.6)
 - **SPACING** McKinney Lake Forest BRT: long 1.7 km gap Lake Forest Drive / SH-121 -> Watters Road (band 0.3-1.6)
 - **SPACING** McKinney Lake Forest BRT: long 1.7 km gap Watters / Bossy Boots -> Raintree / Kennedy (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Alma / Janwood -> Alma / Park (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Alma / Lexington -> Cross Bend Road (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Cross Bend Road -> Custer / Cross Bend (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Custer / Cross Bend -> Custer / Maumelle (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Custer / Maumelle -> Custer / Micarta (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Custer / Micarta -> Custer / Nottingham (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Custer / Nottingham -> McDermott / Shallowater (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap McDermott / Shallowater -> McDermott / Twin Creeks (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap McDermott / Twin Creeks -> Alma / Comanche (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Alma / Comanche -> Alma / Twin Creeks (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Alma / Twin Creeks -> Sam Rayburn (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Sam Rayburn -> Alma / Collin McKinney (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Alma / Collin McKinney -> Stacy Road (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Stacy Road -> Silverado Trail (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Silverado Trail -> Eldorado / Custer (band 0.3-1.6)
-- **SPACING** Independence Parkway BRT: long 1.6 km gap Eldorado / Custer -> Custer / Westridge (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Flower Mound Road -> Flower Mound Road / Old Settlers (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Flower Mound Road / Old Settlers -> Long Prairie / Flower Mound Road (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Long Prairie / Flower Mound Road -> Firewheel / Long Prairie (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Firewheel / Long Prairie -> Morriss / Garden (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Morriss / Garden -> Forest Vista Drive (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Forest Vista Drive -> Corporate / Old Orchard (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Corporate / Old Orchard -> Valley / Bellaire (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Valley / Bellaire -> Valley / Main (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Valley / Main -> Main / Cowan (band 0.3-1.6)
-- **SPACING** Flower Mound-Lewisville BRT: long 1.6 km gap Main / Cowan -> Old Town (band 0.3-1.6)
 - **SPACING** Denton UNT-TWU BRT: long 1.6 km gap Downtown Denton Transit Center -> University / Bell (band 0.3-1.6)
 - **SPACING** Denton UNT-TWU BRT: long 1.6 km gap Sherman Drive / Stuart -> Kings Row / Sherman Drive (band 0.3-1.6)
 - **SPACING** Denton UNT-TWU BRT: long 1.6 km gap Kings Row / Sherman Drive -> Nottingham Drive (band 0.3-1.6)
@@ -782,9 +717,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** Pioneer Parkway BRT: long 1.6 km gap Pioneer / Watson -> Pioneer / Great Southwest (band 0.3-1.6)
 - **SPACING** Pioneer Parkway BRT: long 1.6 km gap Pioneer / Great Southwest -> Pioneer / SH-161 (band 0.3-1.6)
 - **SPACING** Pioneer Parkway BRT: long 1.6 km gap Pioneer / SH-161 -> Pioneer / 3rd Street (band 0.3-1.6)
-- **SPACING** Collins-Center BRT: long 1.7 km gap Viridian Park / Cascade Sky -> Green Oaks Boulevard (band 0.3-1.6)
-- **SPACING** Collins-Center BRT: long 1.7 km gap Green Oaks Boulevard -> North Arlington (band 0.3-1.6)
-- **SPACING** Collins-Center BRT: long 2.2 km gap Collins / I-20 -> Nathan Lowe / Collins (band 0.3-1.6)
 - **SPACING** Hulen-Altamesa BRT: long 1.6 km gap Clearfork -> Stonegate (band 0.3-1.6)
 - **SPACING** Hulen-Altamesa BRT: long 1.6 km gap Bellaire / Hulen -> Hulen / Briarhaven (band 0.3-1.6)
 - **SPACING** Hulen-Altamesa BRT: long 1.6 km gap Hulen / Loop 820 -> Hulen Street (band 0.3-1.6)
@@ -793,21 +725,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** Hulen-Altamesa BRT: long 1.6 km gap Hulen / Kingswood Drive -> Sycamore School / Cleburne Road (band 0.3-1.6)
 - **SPACING** Hulen-Altamesa BRT: long 1.6 km gap Sycamore School / Cleburne Road -> Sycamore School / McCart (band 0.3-1.6)
 - **SPACING** Hulen-Altamesa BRT: long 2.3 km gap Sycamore School / Hawkwood -> Lytle (band 0.3-1.6)
-- **SPACING** Beach Street-Keller BRT: long 1.7 km gap Haltom Road -> Haltom / Airport (band 0.3-1.6)
-- **SPACING** Beach Street-Keller BRT: long 1.7 km gap Haltom / Belknap -> Fincher / Fossil (band 0.3-1.6)
-- **SPACING** Beach Street-Keller BRT: long 1.7 km gap Fincher / Fossil -> Haltom / Jerri (band 0.3-1.6)
-- **SPACING** Beach Street-Keller BRT: long 1.7 km gap Haltom / Jerri -> McLean / Janada (band 0.3-1.6)
-- **SPACING** Beach Street-Keller BRT: long 1.9 km gap Watauga -> Main / Kroger (band 0.3-1.6)
-- **SPACING** Beach Street-Keller BRT: long 1.9 km gap Main / Kroger -> Main / Bear Creek (band 0.3-1.6)
-- **SPACING** North Fort Worth-Alliance BRT: long 2.1 km gap Meacham / Terminal -> Blue Mound Road (band 0.3-1.6)
-- **SPACING** DeSoto-Lancaster BRT: long 2.0 km gap Joe Wilson / Santa Fe -> Danieldale / Main (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Josey / Trinity Mills Road -> Josey / Frankford (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Josey / Frankford -> Josey / Rosemeade (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Josey / Hebron Parkway -> Josey / Diamond Ridge (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Josey / Parker Road -> Josey / Windhaven (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Josey / Windhaven -> Main / Ridgepointe (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Main / Ridgepointe -> Main / Nash (band 0.3-1.6)
-- **SPACING** Josey Lane BRT: long 1.7 km gap Main / Nash -> Colony Boulevard (band 0.3-1.6)
 - **SPACING** Denton-Corinth BRT: long 1.7 km gap Downtown Denton Transit Center -> Dallas Drive / Teasley (band 0.3-1.6)
 - **SPACING** Denton-Corinth BRT: long 1.7 km gap I-35 / Lillian Miller -> I-35 / Wind River (band 0.3-1.6)
 - **SPACING** Denton-Corinth BRT: long 1.7 km gap I-35 / Wind River -> I-35 / Shady Shores Road (band 0.3-1.6)
@@ -818,19 +735,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** Shiloh Road BRT: long 1.7 km gap Maylee / Ferguson -> Shiloh / Garland Road (band 0.3-1.6)
 - **SPACING** Shiloh Road BRT: long 1.6 km gap Shiloh / Richoak -> SpringPark (band 0.3-1.6)
 - **SPACING** Shiloh Road BRT: long 1.8 km gap Shiloh / Apollo -> Holford / Shiloh (band 0.3-1.6)
-- **SPACING** Lewisville Main Street BRT: long 1.7 km gap Cross Timbers / Kings -> Dixon / Long Prairie (band 0.3-1.6)
-- **SPACING** Lewisville Main Street BRT: long 1.7 km gap Dixon / Long Prairie -> Dixon / Morriss (band 0.3-1.6)
-- **SPACING** Lewisville Main Street BRT: long 1.7 km gap Dixon / Morriss -> Valley Ridge Boulevard (band 0.3-1.6)
-- **SPACING** Lewisville Main Street BRT: long 1.7 km gap Valley Ridge Boulevard -> Valley Ridge Boulevard / McGee (band 0.3-1.6)
-- **SPACING** Lewisville Main Street BRT: long 1.7 km gap Valley Ridge Boulevard / College -> Mill / Cowan (band 0.3-1.6)
-- **SPACING** Lewisville Main Street BRT: long 1.7 km gap Mill / Cowan -> Old Town (band 0.3-1.6)
-- **SPACING** Burleson-Crowley BRT: long 2.3 km gap Lytle -> South Freeway / Risinger (band 0.3-1.6)
-- **SPACING** Burleson-Crowley BRT: long 1.7 km gap Summercrest Boulevard -> Hidden Creek / Wilshire (band 0.3-1.6)
-- **SPACING** West Frisco BRT: long 1.8 km gap Main / Legacy -> Main / Teel (band 0.3-1.6)
-- **SPACING** West Frisco BRT: long 1.8 km gap Main / Teel -> Main / FM 423 (band 0.3-1.6)
-- **SPACING** West Frisco BRT: long 1.8 km gap Main / FM 423 -> FM 423 / Little Elm Parkway (band 0.3-1.6)
-- **SPACING** West Frisco BRT: long 1.8 km gap FM 423 / Little Elm Parkway -> FM 423 / Sunflower (band 0.3-1.6)
-- **SPACING** West Frisco BRT: long 1.8 km gap FM 423 / Sunflower -> FM 423 (band 0.3-1.6)
 - **SPACING** McKinney Virginia Parkway BRT: long 1.6 km gap Coit / Panther Creek -> Westridge / Independence (band 0.3-1.6)
 - **SPACING** McKinney Virginia Parkway BRT: long 1.6 km gap Westridge / Independence -> Custer / Westridge (band 0.3-1.6)
 - **SPACING** McKinney Virginia Parkway BRT: long 1.8 km gap Custer / Westridge -> Virginia / Peregrine (band 0.3-1.6)
@@ -843,20 +747,11 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** McKinney Virginia Parkway BRT: long 1.7 km gap University / Waddill -> McDonald Street / University (band 0.3-1.6)
 - **SPACING** McKinney Virginia Parkway BRT: long 1.7 km gap McDonald Street / University -> McKinney (band 0.3-1.6)
 - **SPACING** Watauga-Keller BRT: long 1.8 km gap Mercantile Center -> Mercantile / Meacham (band 0.3-1.6)
-- **SPACING** Watauga-Keller BRT: long 1.9 km gap Riverside / Longstraw -> Beach / Basswood (band 0.3-1.6)
-- **SPACING** Watauga-Keller BRT: long 2.0 km gap Beach / Basswood -> Beach / Summerfields (band 0.3-1.6)
+- **SPACING** Watauga-Keller BRT: long 1.7 km gap Beach / Basswood -> Beach / Summerfields (band 0.3-1.6)
 - **SPACING** Watauga-Keller BRT: long 1.7 km gap Beach / Summerfields -> Tarrant Parkway (band 0.3-1.6)
 - **SPACING** Watauga-Keller BRT: long 1.7 km gap Tarrant Parkway -> Riverside / Prairie Vista (band 0.3-1.6)
 - **SPACING** Watauga-Keller BRT: long 1.7 km gap Riverside / Prairie Vista -> Riverside / Hillwood (band 0.3-1.6)
 - **SPACING** Denton Tap BRT: long 1.8 km gap Cypress Waters -> Bethel Road (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 2.0 km gap Holford / Shiloh -> Holford Road (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap Holford Road -> Campbell / Garland Avenue (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap Campbell / Garland Avenue -> Campbell Road (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap Campbell Road -> Blackburn / 3rd Street (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap Blackburn / 3rd Street -> Dewitt / Ranch (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap Dewitt / Ranch -> Ranch / Cody (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap SH-78 / Country Club -> SH-78 / Martinez (band 0.3-1.6)
-- **SPACING** Sachse-Wylie BRT: long 1.6 km gap SH-78 / Martinez -> Ballard / Stone (band 0.3-1.6)
 - **SPACING** Matlock-Mansfield BRT: long 2.0 km gap Collins / Cravens Park -> Collins / Southeast Parkway (band 0.3-1.6)
 - **SPACING** I-35E Express: long 17.8 km gap Waxahachie -> Red Oak (band 0.3-1.6)
 - **SPACING** I-35E Express: long 10.1 km gap Red Oak -> Belt Line / Crestwood (band 0.3-1.6)
@@ -866,60 +761,51 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **SPACING** Mesquite Express: long 19.0 km gap Emporium / Town East -> Pearl/Arts District (band 0.3-1.6)
 - **SPACING** McKinney Express: long 13.4 km gap McKinney -> Allen (band 0.3-1.6)
 - **SPACING** McKinney Express: long 8.9 km gap Allen -> Parker Road (band 0.3-1.6)
+- **SPACING** Collins-Center BRT: long 1.7 km gap Viridian Park / Cascade Sky -> Green Oaks Boulevard (band 0.3-1.6)
+- **SPACING** Collins-Center BRT: long 1.7 km gap Green Oaks Boulevard -> North Arlington (band 0.3-1.6)
+- **SPACING** Collins-Center BRT: long 2.5 km gap Collins / Cedarland -> Downtown Arlington (band 0.3-1.6)
+- **SPACING** Collins-Center BRT: long 1.8 km gap Downtown Arlington -> Collins / Mitchell (band 0.3-1.6)
+- **SPACING** Collins-Center BRT: long 2.2 km gap Collins / I-20 -> Nathan Lowe / Collins (band 0.3-1.6)
 - **DANGLING** FW Green: terminus Woodhaven has no transfer within 600 m
-- **DANGLING** FW Pink: terminus Everman has no transfer within 600 m
+- **DANGLING** FW Orange: terminus Everman has no transfer within 600 m
+- **DANGLING** FW Orange: terminus Main / Terminal has no transfer within 600 m
 - **DANGLING** FW Red: terminus Benbrook has no transfer within 600 m
 - **DANGLING** White Settlement BRT: terminus Lockheed Gate has no transfer within 600 m
-- **DANGLING** Riverside-Forest Hill BRT: terminus Melinda / California has no transfer within 600 m
-- **DANGLING** DNT West: terminus Elsie Faye Heggins / M Wright has no transfer within 600 m
 - **DANGLING** DNT West: terminus Frankford / Vail has no transfer within 600 m
+- **DANGLING** DNT West: terminus Elsie Faye Heggins / M Wright has no transfer within 600 m
 - **DANGLING** SH-360 Line: terminus Lake Port Village has no transfer within 600 m
 - **DANGLING** Buckner Boulevard BRT: terminus Murdock Road has no transfer within 600 m
-- **DANGLING** Illinois-Lake June BRT: terminus Lake June / Peachtree has no transfer within 600 m
-- **DANGLING** Illinois-Lake June BRT: terminus Cockrell Hill Road / Illinois has no transfer within 600 m
-- **DANGLING** Hampton-Westmoreland BRT: terminus Bickers / Hampton has no transfer within 600 m
 - **DANGLING** Hampton-Westmoreland BRT: terminus Camp Wisdom / Chaucer has no transfer within 600 m
-- **DANGLING** Kiest-Ledbetter BRT: terminus Kiest / Walton Walker has no transfer within 600 m
-- **DANGLING** Kiest-Ledbetter BRT: terminus Julius Schepps / Simpson Stuart has no transfer within 600 m
+- **DANGLING** Hampton-Westmoreland BRT: terminus Bickers / Hampton has no transfer within 600 m
 - **DANGLING** Garland Broadway BRT: terminus Galloway / Ridgeview has no transfer within 600 m
-- **DANGLING** Park Boulevard BRT: terminus Park / Shiloh has no transfer within 600 m
 - **DANGLING** Park Boulevard BRT: terminus Hebron Parkway / Midway Road has no transfer within 600 m
-- **DANGLING** Coit Road BRT: terminus Coit / Kit has no transfer within 600 m
+- **DANGLING** Park Boulevard BRT: terminus Park / Shiloh has no transfer within 600 m
 - **DANGLING** Coit Road BRT: terminus Coit / Canoe has no transfer within 600 m
+- **DANGLING** Coit Road BRT: terminus Coit / Kit has no transfer within 600 m
 - **DANGLING** Preston Road BRT: terminus Preston / Alpha has no transfer within 600 m
 - **DANGLING** Spring Creek-Legacy BRT: terminus Greenville Avenue / Ridgemont has no transfer within 600 m
 - **DANGLING** Spring Creek-Legacy BRT: terminus Spring Creek / Tennyson has no transfer within 600 m
+- **DANGLING** Frisco Main-Eldorado BRT: terminus Main / Teel has no transfer within 600 m
 - **DANGLING** McKinney Lake Forest BRT: terminus Wilmeth Road has no transfer within 600 m
-- **DANGLING** Flower Mound-Lewisville BRT: terminus Flower Mound Road has no transfer within 600 m
-- **DANGLING** Denton UNT-TWU BRT: terminus Bonnie Brae Street has no transfer within 600 m
 - **DANGLING** Denton UNT-TWU BRT: terminus Spencer / Loop 288 has no transfer within 600 m
-- **DANGLING** Hurst-Euless-Bedford BRT: terminus Bedford Euless / Strummer has no transfer within 600 m
+- **DANGLING** Denton UNT-TWU BRT: terminus Bonnie Brae Street has no transfer within 600 m
 - **DANGLING** Hurst-Euless-Bedford BRT: terminus Amon Carter / FAA has no transfer within 600 m
+- **DANGLING** Hurst-Euless-Bedford BRT: terminus Bedford Euless / Strummer has no transfer within 600 m
 - **DANGLING** Cooper Street BRT: terminus Cooper / Beady has no transfer within 600 m
 - **DANGLING** Cooper Street BRT: terminus Matlock / Eden has no transfer within 600 m
-- **DANGLING** Pioneer Parkway BRT: terminus Pioneer / 3rd Street has no transfer within 600 m
 - **DANGLING** Pioneer Parkway BRT: terminus Perkins / Arkansas has no transfer within 600 m
-- **DANGLING** Collins-Center BRT: terminus Viridian Park / Cascade Sky has no transfer within 600 m
-- **DANGLING** Beach Street-Keller BRT: terminus 1st Street / Oakland has no transfer within 600 m
-- **DANGLING** North Fort Worth-Alliance BRT: terminus Blue Mound Road / Rancho Canyon has no transfer within 600 m
-- **DANGLING** DeSoto-Lancaster BRT: terminus Jefferson / Pleasant Run Road has no transfer within 600 m
-- **DANGLING** Josey Lane BRT: terminus Colony Boulevard has no transfer within 600 m
+- **DANGLING** Pioneer Parkway BRT: terminus Pioneer / 3rd Street has no transfer within 600 m
 - **DANGLING** Denton-Corinth BRT: terminus Pecan Creek Circle has no transfer within 600 m
 - **DANGLING** Shiloh Road BRT: terminus I-30 / Meadows has no transfer within 600 m
-- **DANGLING** Lewisville Main Street BRT: terminus Cross Timbers / Kings has no transfer within 600 m
-- **DANGLING** Burleson-Crowley BRT: terminus Hidden Creek / Wilshire has no transfer within 600 m
-- **DANGLING** Mid-Cities Boulevard BRT: terminus Basswood Boulevard has no transfer within 600 m
-- **DANGLING** Mid-Cities Boulevard BRT: terminus Cheek-Sparger / Heritage has no transfer within 600 m
-- **DANGLING** West Frisco BRT: terminus FM 423 has no transfer within 600 m
+- **DANGLING** Shiloh Road BRT: terminus Holford / Shiloh has no transfer within 600 m
 - **DANGLING** McKinney Virginia Parkway BRT: terminus Coit / Panther Creek has no transfer within 600 m
 - **DANGLING** Watauga-Keller BRT: terminus Riverside / Hillwood has no transfer within 600 m
-- **DANGLING** Sachse-Wylie BRT: terminus Ballard / Stone has no transfer within 600 m
 - **DANGLING** Matlock-Mansfield BRT: terminus Walnut Creek / Pleasant Ridge has no transfer within 600 m
 - **DANGLING** I-35E Express: terminus Waxahachie has no transfer within 600 m
+- **DANGLING** Collins-Center BRT: terminus Viridian Park / Cascade Sky has no transfer within 600 m
 - **NEAR_MISS** Fort Worth Central and Fort Worth T&P are 832 m apart with no transfer link
 - **NEAR_MISS** Pennsylvania / Main and Pennsylvania / Henderson are 780 m apart with no transfer link
 - **NEAR_MISS** Market Center and Market Center / Riverfront are 1037 m apart with no transfer link
-- **NEAR_MISS** Ledbetter and Ledbetter / Horizon are 823 m apart with no transfer link
 - **NEAR_MISS** Marsh / Keller Springs and Marsh / Arapaho are 759 m apart with no transfer link
 - **NEAR_MISS** Stonebriar and Stonebriar West are 1009 m apart with no transfer link
 - **NEAR_MISS** Legacy West and Legacy / Parkwood are 1146 m apart with no transfer link
@@ -928,7 +814,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **NEAR_MISS** Zang / 12th Street and Zang / Davis are 1027 m apart with no transfer link
 - **NEAR_MISS** Bishop / Canty and Bishop Arts District are 1135 m apart with no transfer link
 - **NEAR_MISS** Viridian and Viridian Park / Cascade Sky are 909 m apart with no transfer link
-- **NEAR_MISS** Custer / Legacy and Custer / Maumelle are 1185 m apart with no transfer link
 - **NEAR_MISS** Legacy Town Center and Legacy / Parkwood are 1143 m apart with no transfer link
 - **NEAR_MISS** Legacy Town Center and Legacy / Hedgcoxe are 749 m apart with no transfer link
 - **NEAR_MISS** Zang / Greenbriar and Zang / 7th are 886 m apart with no transfer link
@@ -937,7 +822,6 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **NEAR_MISS** NW Highway / Stemmons and NW Highway / Community are 826 m apart with no transfer link
 - **NEAR_MISS** Preston Park Boulevard and Preston / Old Shepard are 683 m apart with no transfer link
 - **STAGE_DRIFT** E01: 11 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E02: 10 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E04: 9 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E05: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E07: 5 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
@@ -947,22 +831,17 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **STAGE_DRIFT** E18: 26 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E19: 38 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E21: 66 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E22: 30 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
+- **STAGE_DRIFT** E22: 34 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E23: 35 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E24: 30 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E25: 4 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E26: 23 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
+- **STAGE_DRIFT** E27: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E28: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E30: 8 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E31: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E32: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E33: 8 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E34: 10 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E35: 3 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E37: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** E38: 8 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E40: 4 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** E41: 5 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** F01: 13 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** F02: 14 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** F04: 16 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
@@ -971,9 +850,7 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **STAGE_DRIFT** F07: 6 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB01: 15 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB02: 11 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB03: 25 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB06: 9 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB07: 14 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB09: 13 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB11: 11 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB12: 17 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
@@ -981,38 +858,30 @@ info DANGLING: 50, info LONG_STUB: 5, info NEAR_MISS: 20, info SPACING: 434, inf
 - **STAGE_DRIFT** XB14: 13 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB15: 20 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB16: 12 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB17: 18 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB19: 10 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB20: 13 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
+- **STAGE_DRIFT** XB21: 11 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB24: 12 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB25: 13 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB26: 11 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB27: 11 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB28: 15 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB32: 13 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB33: 6 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB34: 15 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB35: 7 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB37: 9 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB38: 12 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB39: 6 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB40: 12 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB41: 10 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB42: 8 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XB44: 9 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XB45: 8 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XE01: 4 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XE02: 2 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XE03: 2 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XP01: 19 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
-- **STAGE_DRIFT** XP02: 16 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
+- **STAGE_DRIFT** XP01: 24 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XP05: 21 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **STAGE_DRIFT** XP06: 12 segment years in line_segments.csv differ from stages.csv (stages win; update or ignore the stored years)
 - **LONG_STUB** Mansfield-Denton-Carrollton: Downtown Denton Transit Center has been a temporary terminus since 2025
-- **LONG_STUB** TRE: Fort Worth T&P has been a temporary terminus since 2025
 - **LONG_STUB** TRE: Union Station has been a temporary terminus since 2025
+- **LONG_STUB** TRE: Fort Worth T&P has been a temporary terminus since 2025
+- **LONG_STUB** Red Line: Parker Road has been a temporary terminus since 2025
 - **LONG_STUB** FW Crosstown Loop: Berry / Miller has been a temporary terminus since 2031
-- **LONG_STUB** FW Pink: John Peter Smith has been a temporary terminus since 2046
+- **LONG_STUB** FW Orange: John Peter Smith has been a temporary terminus since 2046
 
 ## `v1_baseline`
 
