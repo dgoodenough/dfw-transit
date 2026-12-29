@@ -79,8 +79,12 @@ Method
    eases it without crowding anything (_unsharp).
    Steps 4-5 are chaotic (a small change can tip a junction elsewhere), so they
    run once per VARIANT (in parallel processes) and the drawing with the best
-   quality() is kept: fewest bends, zig-zags, sharp turns, crossings beyond
-   the geography's, edges drawn backwards and walk-linked pairs left apart.
+   quality() is kept: fewest bends, zig-zags, sharp turns, crossings that
+   aren't real, edges drawn backwards and walk-linked pairs left apart. If a
+   line in it was pushed through another it only meets (it crosses it on the
+   diagram but not in reality, its last stations in reverse: _folded), it is
+   laid out again with those edges held to their real direction, and that
+   drawing is kept if it scores better.
 6. **Exact octilinearity and spacing.** A least-norm projection makes every
    straight edge exactly octilinear; each bent edge is drawn as two octilinear
    legs. If any two stations were still under MIN_SP, the whole layout is
@@ -149,6 +153,9 @@ VARIANTS = tuple(dict(v, xfer=x) for x in (1.0, 0.6, 0.35) for v in
 MAX_PROCS = 2         # variants laid out in parallel at most (each holds a few dense n x n matrices)
 STRAIGHT_FEW = 3      # kinks put off in phase 3 are tried this many at a time
 W_REP = 12.0
+W_HOLD = 24.0         # a held edge (_folded) is kept running its real way this hard,
+HOLD_LEN = 0.6        # over at least this fraction of its target length
+N_REPAIR = 3          # the winning variant is laid out again at most this often to unfold lines
 W_LEN = 1.5
 W_ANC = 0.15
 DEV_BEND = 25.0       # a straight edge still this far (degrees) off its direction gets a bend
@@ -1270,6 +1277,11 @@ def _violations(lay, X, dirs, bent, legs, rad, margin=1.0):
         if dist[i, k] < 0.9 * need[i, k] / SP_AIM:
             close.append((int(i), int(k)))
         bad += dist[i, k] < need[i, k] - 1e-6
+    for e, (u, ln) in sorted(getattr(lay, "hold", {}).items()):      # held edges that shrink or turn round
+        a, b = lay.edges[e]["a"], lay.edges[e]["b"]
+        if diff[a, b] @ u < ln * margin:
+            rows.append(({2 * b: W_HOLD * u[0], 2 * b + 1: W_HOLD * u[1], 2 * a: -W_HOLD * u[0], 2 * a + 1: -W_HOLD * u[1]},
+                         W_HOLD * ln * 1.05))
     segs = _segments(lay, X, dirs, bent, legs)
     lo = np.array([np.minimum(p, q) for _, p, q, _ in segs])
     hi = np.array([np.maximum(p, q) for _, p, q, _ in segs])
@@ -1602,8 +1614,23 @@ def _compute(nets, log=None):
         if log:
             log(f"variant {i} {var}: {q}")
         if best is None or q["score"] < best[0] - 1e-9:
-            best = (q["score"], out)
-    return best[1]
+            best = (q["score"], out, args[i])
+    # a line folded over another it only meets (an edge drawn backwards, _folded) is laid out
+    # again with those edges held to their real direction, for as long as that helps
+    score, out, (*rest, var) = best
+    hold = {}
+    for k in range(N_REPAIR):
+        new = {e: u for e, u in _folded(out, A).items() if e not in hold}
+        if not new:
+            break
+        hold.update(new)
+        again = _run_variants([(copy.deepcopy(lay), *rest[1:], dict(var, hold=dict(hold)))])[0]
+        q = quality(again)
+        if log:
+            log(f"repair {k}: holding {len(hold)} edges: {q}")
+        if q["score"] < score - 1e-9:
+            score, out = q["score"], again
+    return out
 
 
 def _place_args(a):
@@ -1628,7 +1655,8 @@ def _run_variants(args):
     return [_place_args(a) for a in args]
 
 
-def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, axis_dp=AXIS_DP, xfer=1.0):
+def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, axis_dp=AXIS_DP, xfer=1.0,
+           hold=None):
     n = len(lay.nodes)
     lay.w_xfer = (W_XFER_S * xfer, W_XFER * xfer)
     lay.xfer_t = _xfer_pairs(lay, _radius(lay), A)
@@ -1638,6 +1666,7 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
     lay.turning = _turning(lay, chains)
     AS, axes = _smooth(lay, A, G, strokes, hop_km, unique)       # the anchors: pre-warped, then smoothed along strokes
     L = _targets(lay, AS, chains)
+    lay.hold = {e: (u, HOLD_LEN * L[e]) for e, u in (hold or {}).items()}
     rad = _radius(lay)
     wanc = np.array([w_anc * (1.5 if key[v] else 1.0) for v in range(n)])
     X = AS.copy()
@@ -2077,7 +2106,8 @@ def line_turns(lay, path):
 
 
 def _crossings(segs):
-    """Proper crossings among [(edge, p, q, its end nodes)] of edges that share no station."""
+    """The pairs of edges that properly cross, among the segments [(edge, p, q, its end nodes)]
+    of edges that share no station."""
     P, Q = np.array([s[1] for s in segs]), np.array([s[2] for s in segs])
     lo, hi = np.minimum(P, Q), np.maximum(P, Q)
     ov = np.all((lo[:, None] <= hi[None]) & (lo[None] <= hi[:, None]), axis=2)
@@ -2085,7 +2115,79 @@ def _crossings(segs):
     for i, j in zip(*np.nonzero(np.triu(ov, 1))):
         if segs[i][0] != segs[j][0] and not segs[i][3] & segs[j][3] and _intersect(P[i], Q[i], P[j], Q[j]):
             out.add((min(segs[i][0], segs[j][0]), max(segs[i][0], segs[j][0])))
-    return len(out)
+    return out
+
+
+def _segs(lay):
+    """Every edge's segments for _crossings: (as drawn, straight between its stations in the real geography)."""
+    drawn, geog = [], []
+    for e, ed in enumerate(lay.edges):
+        ends = {ed["a"], ed["b"]}
+        pts = edge_polyline(lay, e)
+        drawn += [(e, np.array(p), np.array(q), ends) for p, q in zip(pts, pts[1:])]
+        geog.append((e, lay.nodes[ed["a"]]["geo"], lay.nodes[ed["b"]]["geo"], ends))
+    return drawn, geog
+
+
+def false_crossings(lay, drawn=None, geog=None):
+    """Where two lines are drawn crossing more often than they really do: {(edge, edge)}, over
+    the default plan's and the plan's lines. Counted line by line, so a crossing that only
+    moved a station along isn't one, and one that a merged interchange took away elsewhere
+    doesn't make up for one that isn't there."""
+    if drawn is None:
+        drawn, geog = (_crossings(s) for s in _segs(lay))
+    use = collections.defaultdict(set)
+    for (key, lid), (path, _) in lay.paths.items():
+        if key in (lay.default, "plan"):
+            for a, b in zip(path, path[1:]):
+                use[lay.eidx[(min(a, b), max(a, b))]].add(lid)
+
+    def by_lines(pairs):
+        out = collections.defaultdict(set)
+        for e, f in pairs:
+            for l1 in use[e]:
+                for l2 in use[f]:
+                    if l1 != l2:
+                        out[min(l1, l2), max(l1, l2)].add((e, f))
+        return out
+    real = by_lines(geog)
+    return {p for k, ps in by_lines(drawn).items() if len(ps) > len(real[k]) for p in ps}
+
+
+def _backwards(lay):
+    """The default plan's edges drawn pointing away (by more than 90 degrees) from where their
+    far end really is: stations out of order."""
+    out = []
+    for e in sorted(lay.prime):
+        a, b = lay.nodes[lay.edges[e]["a"]], lay.nodes[lay.edges[e]["b"]]
+        if np.array([b["x"] - a["x"], b["y"] - a["y"]]) @ (b["geo"] - a["geo"]) < 0:
+            out.append(e)
+    return out
+
+
+def _folded(lay, A):
+    """Edges to hold in place in another try (_place): those drawn backwards in a chain that
+    falsely crosses another line, {edge: its direction in the pre-warped geography A}. Such a
+    line was pushed through its neighbour while stations made room and came out the other
+    side, its last stations in reverse."""
+    wrong = {e for p in false_crossings(lay) for e in p}
+    back = set(_backwards(lay))
+    fold = set()
+    for _, es in lay.chains:
+        if wrong & set(es):
+            fold |= back & set(es)
+    ends = lambda e: {lay.edges[e]["a"], lay.edges[e]["b"]}  # noqa: E731
+    while True:                       # and on through a junction, while the next edge is backwards too
+        at = {v for e in fold for v in ends(e)}
+        more = {e for e in back - fold if ends(e) & at}
+        if not more:
+            break
+        fold |= more
+    out = {}
+    for e in sorted(fold):
+        v = A[lay.edges[e]["b"]] - A[lay.edges[e]["a"]]
+        out[e] = v / (np.linalg.norm(v) + 1e-9)
+    return out
 
 
 def sharp_turns(lay, keys=None):
@@ -2112,37 +2214,30 @@ def sharp_turns(lay, keys=None):
 
 def quality(lay):
     """How clean the drawing is, over the lines of the default plan and of the plan: bends,
-    zig-zags and sharp turns along the lines, edge crossings drawn against those in the real
-    geography (straight station-to-station segments), edges drawn backwards (more than 90
+    zig-zags and sharp turns along the lines, edge crossings drawn and in the real geography
+    (straight station-to-station segments), pairs of edges where two lines cross that really
+    don't (false_crossings), edges drawn backwards (more than 90
     degrees off the real direction), walk-linked interchanges drawn apart (more than XFER_FAR
     times the distance they are pulled to), and score = bends + 2 zig-zags + 5 sharp turns +
-    3 crossings beyond the geography's + 5 backwards + 20 x (uniform rescale - 1) + W_APART apart."""
+    3 false crossings + 5 backwards + 20 x (uniform rescale - 1) + W_APART apart."""
     keys = {k for k in (lay.default, "plan") if k}
     bends = zz = sharp = 0
     for (key, _), (path, _) in sorted(lay.paths.items()):
         if key in keys:
             b, z, s = line_turns(lay, path)
             bends, zz, sharp = bends + b, zz + z, sharp + s
-    drawn, geog = [], []
-    for e, ed in enumerate(lay.edges):
-        ends = {ed["a"], ed["b"]}
-        pts = edge_polyline(lay, e)
-        drawn += [(e, np.array(p), np.array(q), ends) for p, q in zip(pts, pts[1:])]
-        geog.append((e, lay.nodes[ed["a"]]["geo"], lay.nodes[ed["b"]]["geo"], ends))
-    xd, xg = _crossings(drawn), _crossings(geog)
-    # stations out of order: an edge of the default plan drawn pointing away (by more than
-    # 90 degrees) from where its far end really is
-    back = sum(1 for e in lay.prime if (np.array([lay.nodes[lay.edges[e]["b"]][c] - lay.nodes[lay.edges[e]["a"]][c] for c in "xy"]) @
-                                       (lay.nodes[lay.edges[e]["b"]]["geo"] - lay.nodes[lay.edges[e]["a"]]["geo"])) < 0)
+    xd, xg = (_crossings(s) for s in _segs(lay))
+    false = len(false_crossings(lay, xd, xg))
+    back = len(_backwards(lay))
     # interchanges pulled apart: walk-linked pairs (within the walk radius) drawn further apart
     # than XFER_FAR times the distance they are pulled to
     apart = 0
     for a, b, t, f in _xfer_pairs(lay, _radius(lay)):
         A, B = lay.nodes[a], lay.nodes[b]
         apart += _walk_pair(lay, a, b) and math.hypot(A["x"] - B["x"], A["y"] - B["y"]) > XFER_FAR * t * getattr(lay, "scale", 1.0)
-    score = (bends + 2 * zz + 5 * sharp + 3 * max(0, xd - xg) + 5 * back + 20 * (getattr(lay, "scale", 1.0) - 1) +
+    score = (bends + 2 * zz + 5 * sharp + 3 * false + 5 * back + 20 * (getattr(lay, "scale", 1.0) - 1) +
              W_APART * apart)
-    return {"bends": bends, "zigzags": zz, "sharp": sharp, "crossings": xd, "geo_crossings": xg, "backwards": back,
+    return {"bends": bends, "zigzags": zz, "sharp": sharp, "crossings": len(xd), "geo_crossings": len(xg), "false": false, "backwards": back,
             "apart": apart, "score": round(float(score), 1)}
 
 
