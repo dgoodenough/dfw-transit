@@ -119,6 +119,18 @@ class SchematicLayoutTests(unittest.TestCase):
         a, b = names.index("John W Carpenter / Freeport"), names.index("Grapevine-Main Street")
         self.assertTrue(all(x0 > x1 for x0, x1 in zip(xs[a:b + 1], xs[a + 1:b + 1])), list(zip(names[a:b + 1], xs[a:b + 1])))
 
+    def test_legacy_line_stays_west_of_the_red_line(self):
+        # the owner: "this line never actually goes east of the red line". The Legacy Line's
+        # east end is Spring Creek Parkway on the Red Line: its stops from Preston to there run
+        # west to east as they really do, and the two lines never cross on the diagram (it was
+        # drawn crossing over and coming back from the east, Custer and Watters Creek swapped)
+        names = ["Preston / Legacy", "Coit / Legacy", "Independence / Legacy", "Custer / Legacy", "Watters Creek", "Spring Creek Parkway"]
+        xs = [self.node(n)["x"] for n in names]
+        self.assertEqual(xs, sorted(xs), list(zip(names, xs)))
+        lines = [set(ed["lines"]) for ed in self.lay.edges]
+        wrong = [p for p in schematic.false_crossings(self.lay) if any("E26" in lines[a] and "E14" in lines[b] for a, b in (p, p[::-1]))]
+        self.assertEqual(wrong, [])
+
     def test_walk_linked_stations_are_pulled_together(self):
         # most walk transfers end up together: one interchange node (stations a short walk
         # apart are merged), or, for pairs within the walk radius kept as two nodes, near the
@@ -314,6 +326,30 @@ class SchematicRuleTests(unittest.TestCase):
         P = np.array([(0, 0), (2, 2), (0, 2), (2, 0), (1, 3)], float)
         self.assertEqual(schematic._n_crossings(P, np.array([0, 2]), np.array([1, 3])), 1)
         self.assertEqual(schematic._n_crossings(P, np.array([0, 0]), np.array([1, 4])), 0)
+
+    def test_a_line_folded_over_another_is_found(self):
+        # a trunk 0-1-2 running north and a line 3-4-5-6-1 that joins it at 1 from the west;
+        # drawn with 5 and 6 pushed through the trunk and swapped, it crosses the trunk
+        geo = [(0, 0), (0, 4), (0, 8), (-8, 2), (-6, 2), (-4, 2), (-2, 2.5)]
+        edges = [(0, 1), (1, 2), (3, 4), (4, 5), (5, 6), (6, 1)]
+        paths = {"T": [0, 1, 2], "L": [3, 4, 5, 6, 1]}
+        real = _toy(geo, edges, paths)
+        folded = _toy(geo[:5] + [(4, 2), (2, 2.5)], edges, paths, geo)
+        for lay in (real, folded):
+            _, _, lay.chains = schematic._chains(lay)
+        G = np.array(geo, float)
+        self.assertEqual(schematic.false_crossings(real), set())
+        self.assertEqual(schematic._folded(real, G), {})
+        self.assertEqual(schematic.false_crossings(folded), {(folded.eidx[(0, 1)], folded.eidx[(4, 5)])})
+        self.assertEqual(set(schematic._folded(folded, G)), {folded.eidx[(5, 6)], folded.eidx[(1, 6)]})
+        self.assertEqual(schematic.quality(folded)["false"], 1)
+
+    def test_a_crossing_that_moves_a_station_along_is_not_false(self):
+        # a line 3-4-5 really crosses the trunk 0-1-2 between 0 and 1, and is drawn crossing
+        # it between 1 and 2: the same crossing
+        geo = [(0, 0), (0, 2), (0, 4), (-1, 1), (1, 1)]
+        lay = _toy(geo[:3] + [(-1, 3), (1, 3)], [(0, 1), (1, 2), (3, 4)], {"T": [0, 1, 2], "L": [3, 4]}, geo)
+        self.assertEqual(schematic.false_crossings(lay), set())
 
     def test_kinks_find_a_v_and_turn_it_halfway(self):
         # south-east, north-east for one edge, south-east again: a V whose middle edge is
