@@ -9,7 +9,7 @@ move when the page switches plan or year; the page only shows, hides or fades
 parts of it. Everything is read from the loaded networks (stations, stop
 sequences, segment geometry, transfers); nothing is hard-coded. It is
 deterministic (no randomness, everything iterated in sorted order); a version
-takes ~15-40 s per variant (layout_json caches it in the temp folder).
+takes a few minutes (layout_json caches it in the temp folder).
 
 Method
 ------
@@ -85,6 +85,12 @@ Method
    diagram but not in reality, its last stations in reverse: _folded), it is
    laid out again with those edges held to their real direction, and that
    drawing is kept if it scores better.
+   The finished drawing is then touched up (_touch_up): each bad spot left in it (a line
+   turning back on itself, an edge drawn backwards or with a 90-degree corner between two
+   stations, which looks like a stop is missing there, a station drawn on a track it isn't
+   on, a crossing that isn't real) is laid out again with the stations around it, starting
+   from where the geography puts them, while every other edge keeps its direction and only
+   makes room; what scores better is kept. So a kink goes without the rest changing.
 6. **Exact octilinearity and spacing.** A least-norm projection makes every
    straight edge exactly octilinear; each bent edge is drawn as two octilinear
    legs. If any two stations were still under MIN_SP, the whole layout is
@@ -150,12 +156,24 @@ N_ASSIGN, N_RELAX, N_STRAIGHTEN = 10, 14, 30
 # (W_XFER_S, W_XFER) at full strength and weaker (xfer)
 VARIANTS = tuple(dict(v, xfer=x) for x in (1.0, 0.6, 0.35) for v in
                  ({"w_anc": 0.05, "hop_km": 1.5, "unique": True}, {"w_anc": 0.15, "hop_km": 99.0, "unique": False}))
-MAX_PROCS = 2         # variants laid out in parallel at most (each holds a few dense n x n matrices)
+MAX_PROCS = 4         # variants laid out in parallel at most (each holds a few dense n x n matrices)
 STRAIGHT_FEW = 3      # kinks put off in phase 3 are tried this many at a time
 W_REP = 12.0
 W_HOLD = 24.0         # a held edge (_folded) is kept running its real way this hard,
 HOLD_LEN = 0.6        # over at least this fraction of its target length
+N_TOUCH = 40          # at most this many spots of the finished drawing are touched up (_touch_up), each tried
+TOUCH = ((2.5, False, 0.1), (2.5, True, 0.1), (4.0, False, 0.1), (4.0, True, 0.1),
+         (7.0, False, 1.0), (7.0, True, 1.0), (7.0, False, 0.1), (7.0, True, 0.1))
+                      # these ways: (reach in layout units, raw geography, how much its trunks insist on running straight)
+N_TOUCH_ROUNDS = 6, 9, 5   # N_ASSIGN, N_RELAX, N_STRAIGHTEN of a touch-up
+W_SCALE = 200.0       # quality(): what doubling the whole map to keep the minimum spacing would cost
+TINY_LEG = 0.4        # a touch-up draws an edge with a leg shorter than this straight
+TOUCH_ANC = 0.15      # ... with every other station held to its place this hard
 N_REPAIR = 3          # the winning variant is laid out again at most this often to unfold lines
+HOLD_ALL = 0.25       # any edge that would shrink below this fraction of its target length along its real
+                      # direction (or turn round) is held there: the map widens instead of folding (_violations)
+TRACK_KM, TRACK_TOUCH = 0.25, 0.35   # quality(): a station really this far from a track, drawn this close to its strokes
+TRACK_GAP = 0.7       # a station keeps this clear of the outer stroke of a track it isn't on, on its real side
 W_LEN = 1.5
 W_ANC = 0.15
 DEV_BEND = 25.0       # a straight edge still this far (degrees) off its direction gets a bend
@@ -191,6 +209,7 @@ Z_ZIG = 2.5           # extra for a turn back within ZZ_HOPS edges of the last t
 ZZ_HOPS = 3
 ZZ_LEN = 4.0          # quality(): two opposite turns this close (layout units) make a zig-zag
 T_THROUGH = 0.5       # per line running straight through a junction, per 45 degrees its ports turn
+PORT_MISS = (0.0, 0.6, 3.0, 6.0, 6.0)   # a single edge between two junctions whose ports disagree by 0, 45, 90... degrees
 T_SHARP = 4.0         # per line turning back on itself (135 degrees or more) at a junction's ports
 UNSHARP_LEG, UNSHARP_GAP = 0.25, 0.45   # _unsharp: shortest leg of a redrawn edge; clearance it keeps
 DIRS = np.array([(math.cos(k * math.pi / 4), math.sin(k * math.pi / 4)) for k in range(8)])
@@ -272,6 +291,7 @@ class Layout:
         self.transfers = []    # (a, b) node pairs drawn as connectors
         self.water = {"rivers": [], "lakes": []}
         self.labels = []       # (text, x, y, kind)
+        self.X = None          # the stations' positions as an array, set by _place
         self.scale = 1.0       # the uniform rescale the minimum spacing needed
         self.w_xfer = (W_XFER_S, W_XFER)
         self.xfer_t = None     # _xfer_pairs, set by _place
@@ -895,7 +915,7 @@ def _n_crossings(P, ea, eb):
     return int(((d1 * d2 < -1e-12) & (d3 * d4 < -1e-12)).sum())
 
 
-def _ports(X, chains, through=None, axes=None, axis_dp=AXIS_DP, firm=(), turning=None):
+def _ports(X, chains, through=None, axes=None, axis_dp=AXIS_DP, firm=(), turning=None, fixed=None):
     """Port (direction index 0..7) for each chain end at a junction: ends[(chain, 0|1)].
     Each end aims along its chain's general direction (its first few stations, nearest
     weighted most); a terminus gets no port, so its chain is free to run straight.
@@ -904,18 +924,25 @@ def _ports(X, chains, through=None, axes=None, axis_dp=AXIS_DP, firm=(), turning
     an end on an axis stroke (`axes` {edge: axis}) pays axis_dp per 45 degrees off the axis
     (AXIS_FIRM_DP times that on a firm stroke's edge, `firm`). `turning` {(chain end), (chain
     end): lines} pairs the ends that any line runs between: a port pair that would turn those
-    lines back on themselves (by 135 degrees or more) pays T_SHARP per line."""
+    lines back on themselves (by 135 degrees or more) pays T_SHARP per line. `fixed` {(edge,
+    node): port} (a touch-up, _retouch): these ends keep the port they have."""
     at = collections.defaultdict(list)       # node -> [(chain idx, end)]
     for ci, (nodes, _) in enumerate(chains):
         at[nodes[0]].append((ci, 0))
         at[nodes[-1]].append((ci, 1))
     through = through or {}
     ports = {}
+    miss = PORT_MISS if fixed is not None else (0.0,) + (0.6,) * 4
     order = sorted(at, key=lambda v: (-len(at[v]), v))
     for v in order:
         ends = at[v]
         if len(ends) == 1:     # a terminus: nothing to fit around, its chain finds its own way
             continue
+        if fixed is not None:  # a junction the touch-up leaves alone
+            kept = [fixed.get((chains[ci][1][0 if end == 0 else -1], v)) for ci, end in ends]
+            if None not in kept:
+                ports.update(zip(ends, kept))
+                continue
         angs = []
         for ci, end in ends:
             nodes = chains[ci][0] if end == 0 else chains[ci][0][::-1]
@@ -938,6 +965,7 @@ def _ports(X, chains, through=None, axes=None, axis_dp=AXIS_DP, firm=(), turning
         ax = [(axes or {}).get(chains[ci][1][0 if end == 0 else -1]) for ci, end in ends]
         aw = [axis_dp * (AXIS_FIRM_DP if chains[ci][1][0 if end == 0 else -1] in firm else 1.0) for ci, end in ends]
         idx = sorted(range(k), key=lambda i: angs[i])
+        fx = [(fixed or {}).get((chains[ci][1][0 if end == 0 else -1], v)) for ci, end in ends]
         best, bestc = None, 1e18
         for combo in itertools.combinations(range(8), min(k, 8)):
             for s in range(len(combo)):
@@ -948,8 +976,10 @@ def _ports(X, chains, through=None, axes=None, axis_dp=AXIS_DP, firm=(), turning
                     cost += _angdiff(angs[i], dk * math.pi / 4) ** 2
                     if ax[i] is not None:
                         cost += aw[i] * _axis_off(dk, ax[i])
-                    if pref[i] is not None and pref[i] != dk:
-                        cost += 0.6
+                    if pref[i] is not None:
+                        cost += miss[min((pref[i] - dk) % 8, (dk - pref[i]) % 8)]
+                    if fx[i] is not None and fx[i] != dk:
+                        cost += 100.0
                 for i, j, nl in pairs:
                     off = abs(4 - (pk[i] - pk[j]) % 8)
                     cost += T_THROUGH * min(nl / 2, 3) * off
@@ -1027,11 +1057,12 @@ def _turn_dp(un):
     return out[::-1]
 
 
-def _chain_dirs(X, nodes, p0, p1, axes=None, axis_dp=AXIS_DP, aw=None):
+def _chain_dirs(X, nodes, p0, p1, axes=None, axis_dp=AXIS_DP, aw=None, fixed=None):
     """One direction per edge of the chain (in chain orientation): each edge pays its squared
     angular deviation from its own course and from the chain's course over +-SMOOTH_W,
     weighted by its length, and axis_dp per 45 degrees off its stroke's axis (axes[k], or
-    None; times aw[k] if given); turns and zig-zags pay as in _turn_dp; ports are kept."""
+    None; times aw[k] if given); turns and zig-zags pay as in _turn_dp; ports are kept, and
+    an edge with fixed[k] (a set of directions, or None) takes one of those."""
     m = len(nodes) - 1
     P = X[nodes]
     raw, sm = _smooth_dirs(P, 0.0), _smooth_dirs(P, SMOOTH_W)
@@ -1044,6 +1075,8 @@ def _chain_dirs(X, nodes, p0, p1, axes=None, axis_dp=AXIS_DP, aw=None):
             un[k, d] = w * (W_RAW * _angdiff(raw[k], th) ** 2 + (1 - W_RAW) * _angdiff(sm[k], th) ** 2)
             if axes and axes[k] is not None:
                 un[k, d] += axis_dp * (aw[k] if aw else 1.0) * _axis_off(d, axes[k])
+            if fixed and fixed[k] and d not in fixed[k]:
+                un[k, d] += 100.0
     if p0 is not None:
         un[0] += [0 if d == p0 else 50 for d in range(8)]
     if p1 is not None:
@@ -1086,11 +1119,18 @@ def _assign(lay, X, chains, key, L, through=None, axes=None, axis_dp=AXIS_DP):
     of firm axis strokes (lay.firm) keep to their axis AXIS_FIRM_DP times as hard."""
     axes = axes or {}
     firm = getattr(lay, "firm", set())
-    ports = _ports(X, chains, through, axes, axis_dp, firm, getattr(lay, "turning", None))
+    frozen = getattr(lay, "frozen", None)          # edges a touch-up leaves as they are: {edge: (d1, d2)}
+    fixed = None if frozen is None else {k: p for e, (d1, d2) in frozen.items() for k, p in (
+        ((e, lay.edges[e]["a"]), d1), ((e, lay.edges[e]["b"]), (d2 + 4) % 8))}
+    ports = _ports(X, chains, through, axes, axis_dp, firm, getattr(lay, "turning", None), fixed)
     dirs, bent = {}, {}
     for ci, (nodes, es) in enumerate(chains):
+        if frozen and all(e in frozen for e in es):
+            continue
         cd = _chain_dirs(X, nodes, ports.get((ci, 0)), ports.get((ci, 1)), [axes.get(e) for e in es], axis_dp,
-                         [AXIS_FIRM_DP if e in firm else 1.0 for e in es])
+                         [AXIS_FIRM_DP if e in firm else 1.0 for e in es],
+                         frozen and [e in frozen and {d if lay.edges[e]["a"] == nodes[k] else (d + 4) % 8 for d in frozen[e]}
+                                     for k, e in enumerate(es)])
         if len(es) == 1 and (ci, 0) in ports and (ci, 1) in ports:
             # a single edge between two junctions: the ports may disagree -> one bend
             d0, d1 = ports[(ci, 0)], (ports[(ci, 1)] + 4) % 8
@@ -1104,7 +1144,7 @@ def _assign(lay, X, chains, key, L, through=None, axes=None, axis_dp=AXIS_DP):
         legs = [[d] for d in cd]
         for k in range(1, len(cd)):
             if cd[k] != cd[k - 1]:
-                cands = [j for j in (k - 1, k) if len(legs[j]) == 1]
+                cands = [j for j in (k - 1, k) if len(legs[j]) == 1 and not (frozen and es[j] in frozen)]
                 if not cands:
                     continue
                 j = max(cands, key=lambda j: (L[es[j]], j))
@@ -1116,6 +1156,13 @@ def _assign(lay, X, chains, key, L, through=None, axes=None, axis_dp=AXIS_DP):
                 dirs[e] = lg[0]
             else:
                 bent[e] = tuple(lg)
+    for e, (d1, d2) in (frozen or {}).items():
+        dirs.pop(e, None)
+        bent.pop(e, None)
+        if d1 == d2:
+            dirs[e] = d1
+        else:
+            bent[e] = (d1, d2)
     return dirs, bent
 
 
@@ -1191,8 +1238,9 @@ def _solve(lay, X, anchor, dirs, bent, L, wp, rep, wanc):
         ia = aux[e]
         for c in range(2):
             row({2 * b + c: wp, 2 * a + c: -wp, ia: -wp * u1[c], ia + 1: -wp * u2[c]}, 0.0)
-        row({ia: W_LEN}, W_LEN * L[e] / 2)
-        row({ia + 1: W_LEN}, W_LEN * L[e] / 2)
+        l1, l2 = getattr(lay, "leg_len", {}).get(e, (L[e] / 2, L[e] / 2))
+        row({ia: W_LEN}, W_LEN * l1)
+        row({ia + 1: W_LEN}, W_LEN * l2)
     for a, b, t, f in _xfer_pairs(lay, _radius(lay)):
         g = X[b] - X[a]
         g = g / (np.linalg.norm(g) + 1e-9)
@@ -1266,6 +1314,9 @@ def _violations(lay, X, dirs, bent, legs, rad, margin=1.0):
     diff = X[None, :, :] - X[:, None, :]
     dist = np.sqrt((diff ** 2).sum(-1))
     need = np.maximum(MIN_SP * SP_AIM, rad[:, None] + rad[None, :] + 0.6)
+    was = getattr(lay, "was", None)      # a touch-up: what it leaves alone needn't get roomier than it was
+    if was is not None:
+        need = np.minimum(need, was["need"] / 1.05)
     bad = 0
     for i, k in zip(*np.nonzero(np.triu(dist < need * margin, 1))):
         g = diff[i, k] / dist[i, k] if dist[i, k] > 1e-6 else np.array([1.0, 0.0])
@@ -1280,6 +1331,12 @@ def _violations(lay, X, dirs, bent, legs, rad, margin=1.0):
     for e, (u, ln) in sorted(getattr(lay, "hold", {}).items()):      # held edges that shrink or turn round
         a, b = lay.edges[e]["a"], lay.edges[e]["b"]
         if diff[a, b] @ u < ln * margin:
+            rows.append(({2 * b: W_HOLD * u[0], 2 * b + 1: W_HOLD * u[1], 2 * a: -W_HOLD * u[0], 2 * a + 1: -W_HOLD * u[1]},
+                         W_HOLD * ln * 1.05))
+    held = getattr(lay, "hold", {})              # a touch-up holds every edge a little (_retouch)
+    for e, (u, ln) in sorted(getattr(lay, "keep", {}).items()):
+        a, b = lay.edges[e]["a"], lay.edges[e]["b"]
+        if e not in held and diff[a, b] @ u < ln * margin:
             rows.append(({2 * b: W_HOLD * u[0], 2 * b + 1: W_HOLD * u[1], 2 * a: -W_HOLD * u[0], 2 * a + 1: -W_HOLD * u[1]},
                          W_HOLD * ln * 1.05))
     segs = _segments(lay, X, dirs, bent, legs)
@@ -1298,6 +1355,12 @@ def _violations(lay, X, dirs, bent, legs, rad, margin=1.0):
         dd, t1, t2 = _seg_seg(p1, q1, p2, q2)
         if dd >= nd * margin or _intersect(p1, q1, p2, q2):
             continue
+        if was is not None and e1 in was["segs"] and e2 in was["segs"]:
+            if (e1, e2) not in was["gap"]:
+                was["gap"][e1, e2] = min(_seg_seg(*a, *b)[0] for a in was["segs"][e1] for b in was["segs"][e2])
+            nd = min(nd, was["gap"][e1, e2] / 1.05)
+            if dd >= nd * margin:
+                continue
         c1, k1 = f1(t1)
         c2, k2 = f2(t2)
         g = (p2 + (q2 - p2) * t2) - (p1 + (q1 - p1) * t1)
@@ -1316,6 +1379,34 @@ def _violations(lay, X, dirs, bent, legs, rad, margin=1.0):
             coefs[2 * v + 1] -= W_REP * w * g[1]
         rows.append((dict(coefs), W_REP * (nd * 1.05 - g @ (k2 - k1))))
         bad += dd < nd - 1e-6
+    # a station on (or right beside) a track it isn't on: pushed off it, to the side it is
+    # really on. (The rows above push the two edges at the station apart from that track one by
+    # one; with one on either side of it they cancel out, and the station would stay on it.)
+    AS = getattr(lay, "anchor", None)
+    if AS is None or was is None:
+        return rows, bad, close
+    P, Q = np.array([s[1] for s in segs]), np.array([s[2] for s in segs])
+    D, M = Q - P, (hw + TRACK_GAP) * margin
+    for v, j in zip(*np.nonzero(np.all((X[:, None] > lo[None] - M[:, None]) & (X[:, None] < hi[None] + M[:, None]), axis=2))):
+        e, p, q, f = segs[j]
+        a, b = lay.edges[e]["a"], lay.edges[e]["b"]
+        ln = np.linalg.norm(D[j])
+        if v in (a, b) or ln < 1e-6 or (e in was["segs"] and v not in was["near"]):
+            continue
+        dd, t = _seg_dist(X[v], p, q)
+        if dd >= M[j] or not 0 < t < 1:
+            continue
+        g = np.array([-D[j][1], D[j][0]]) / ln                # to the left of a -> b
+        r = AS[b] - AS[a]
+        if r[0] * (AS[v] - AS[a])[1] - r[1] * (AS[v] - AS[a])[0] < 0:
+            g = -g
+        c1, k1 = f(t)
+        coefs = {2 * int(v): W_REP * g[0], 2 * int(v) + 1: W_REP * g[1]}
+        for w, x in c1.items():
+            coefs[2 * w] = coefs.get(2 * w, 0.0) - W_REP * x * g[0]
+            coefs[2 * w + 1] = coefs.get(2 * w + 1, 0.0) - W_REP * x * g[1]
+        rows.append((coefs, W_REP * ((hw[j] + TRACK_GAP) * 1.05 + g @ k1)))
+        bad += dd < hw[j] + TRACK_GAP - 1e-6
     return rows, bad, close
 
 
@@ -1332,8 +1423,9 @@ def _targets(lay, A, chains):
     return L
 
 
-def _exact(lay, X, dirs):
-    """Least-norm move that makes every straight edge exactly octilinear."""
+def _exact(lay, X, dirs, pairs=()):
+    """Least-norm move that makes every straight edge exactly octilinear (and, as far as that
+    leaves room, sets the station pairs `pairs` MIN_SP apart)."""
     n = len(lay.nodes)
     es = sorted(dirs)
     C = np.zeros((len(es), 2 * n))
@@ -1343,9 +1435,17 @@ def _exact(lay, X, dirs):
         C[r, 2 * b:2 * b + 2] = nr
         C[r, 2 * a:2 * a + 2] = -nr
     x = X.reshape(-1)
-    y = C @ x
-    lam = np.linalg.lstsq(C @ C.T, y, rcond=None)[0]
-    return (x - C.T @ lam).reshape(n, 2)
+    N = C @ C.T
+    x = x - C.T @ np.linalg.lstsq(N, C @ x, rcond=None)[0]
+    if pairs:
+        P = np.zeros((len(pairs), 2 * n))
+        for r, (a, b) in enumerate(pairs):
+            g = X[b] - X[a]
+            g = g / (np.linalg.norm(g) + 1e-9)
+            P[r, 2 * b:2 * b + 2], P[r, 2 * a:2 * a + 2] = g, -g
+        Q = P.T - C.T @ np.linalg.lstsq(N, C @ P.T, rcond=None)[0]        # the moves that keep every edge octilinear
+        x = x + Q @ np.linalg.lstsq(P @ Q, 1.002 * MIN_SP - P @ x, rcond=1e-6)[0]
+    return x.reshape(n, 2)
 
 
 def _decompose(v, pref=None):
@@ -1359,7 +1459,7 @@ def _decompose(v, pref=None):
 
 
 # ---------------------------------------------------------------- line ordering
-def _order_lines(lay, X, chains, key):
+def _order_lines(lay, X, chains):
     """One order per chain; local search on crossings at junctions."""
     chain_of = {}
     for ci, (nodes, es) in enumerate(chains):
@@ -1606,7 +1706,7 @@ def _compute(nets, log=None):
     water = _load_water()
     extra = [r for _, _, _, rings in water for r in rings]
     A, *warped = _prewarp(G, [(e["a"], e["b"]) for e in lay.edges], [len(e["lines"]) for e in lay.edges], extra)
-    args = [(copy.deepcopy(lay), G, A, warped, water, None, var) for var in VARIANTS]
+    args = [(lay, G, A, None, var) for var in VARIANTS]
     outs = _run_variants(args)
     best = None
     for i, (var, out) in enumerate(zip(VARIANTS, outs)):
@@ -1624,52 +1724,87 @@ def _compute(nets, log=None):
         if not new:
             break
         hold.update(new)
-        again = _run_variants([(copy.deepcopy(lay), *rest[1:], dict(var, hold=dict(hold)))])[0]
+        again = _run_variants([(*rest, dict(var, hold=dict(hold)))])[0]
         q = quality(again)
         if log:
             log(f"repair {k}: holding {len(hold)} edges: {q}")
         if q["score"] < score - 1e-9:
             score, out = q["score"], again
-    return out
+    if TOUCH:
+        out = _touch_up(out, rest[1:], log)
+    return _finish(out, A, warped, water)
 
 
 def _place_args(a):
-    lay, G, A, warped, water, log, var = a
-    return _place(lay, G, A, warped, water, log, **var)
+    lay, G, A, log, var = a
+    lay = copy.deepcopy(lay)          # run in this process, it would change the caller's
+    return _place(lay, G, A, log, **var)
+
+
+class _Runner:
+    """Runs _place for each of a list of arguments, in parallel processes where the platform
+    allows (each is deterministic on its own, so the result doesn't depend on how they are run),
+    over one pool kept open while it is used."""
+    def __enter__(self):
+        self.ex, n = None, min(os.cpu_count() or 1, MAX_PROCS)
+        if n > 1:
+            try:
+                import concurrent.futures
+                import multiprocessing
+                self.ex = concurrent.futures.ProcessPoolExecutor(n, mp_context=multiprocessing.get_context("fork"),
+                                                                 initializer=_blas_one_thread)
+            except (ValueError, OSError, ImportError):
+                pass          # no fork (Windows): one after another
+        return self
+
+    def __call__(self, args):
+        if self.ex is not None:
+            try:
+                return list(self.ex.map(_place_args, args))
+            except (OSError, AssertionError, RuntimeError):      # a broken pool, or already inside a worker process
+                self.ex = None
+        return [_place_args(a) for a in args]
+
+    def __exit__(self, *_):
+        if self.ex is not None:
+            self.ex.shutdown()
 
 
 def _run_variants(args):
-    """_place for each variant, in parallel processes where the platform allows (each is
-    deterministic on its own, so the result doesn't depend on how they are run)."""
-    n = min(len(args), os.cpu_count() or 1, MAX_PROCS)
-    if n > 1:
-        try:
-            import concurrent.futures
-            import multiprocessing
-            ctx = multiprocessing.get_context("fork")
-            with concurrent.futures.ProcessPoolExecutor(n, mp_context=ctx, initializer=_blas_one_thread) as ex:
-                return list(ex.map(_place_args, args))
-        except (ValueError, OSError, AssertionError, RuntimeError, ImportError,
-                concurrent.futures.process.BrokenProcessPool):
-            pass          # no fork (Windows), or already inside a worker process: one after another
-    return [_place_args(a) for a in args]
+    with _Runner() as run:
+        return run(args)
 
 
-def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, axis_dp=AXIS_DP, xfer=1.0,
-           hold=None):
+def _place(lay, G, A, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, axis_dp=AXIS_DP, xfer=1.0,
+           hold=None, spot=None):
+    """Steps 3-5 for one variant. spot (_touch_up): start from the finished drawing `lay` and lay
+    out only the stations around one spot again, everything else keeping its directions (None
+    if that can't be drawn)."""
     n = len(lay.nodes)
-    lay.w_xfer = (W_XFER_S * xfer, W_XFER * xfer)
-    lay.xfer_t = _xfer_pairs(lay, _radius(lay), A)
-    inc, key, chains = _chains(lay)
-    strokes, mate = _strokes(lay, inc, A)
-    through = _through(lay, chains, mate)
-    lay.turning = _turning(lay, chains)
-    AS, axes = _smooth(lay, A, G, strokes, hop_km, unique)       # the anchors: pre-warped, then smoothed along strokes
-    L = _targets(lay, AS, chains)
+    if spot is None:
+        lay.w_xfer = (W_XFER_S * xfer, W_XFER * xfer)
+        lay.xfer_t = _xfer_pairs(lay, _radius(lay), A)
+        inc, key, chains = _chains(lay)
+        strokes, mate = _strokes(lay, inc, A)
+        through = _through(lay, chains, mate)
+        lay.turning = _turning(lay, chains)
+        AS, axes = _smooth(lay, A, G, strokes, hop_km, unique)       # the anchors: pre-warped, then smoothed along strokes
+        L = _targets(lay, AS, chains)
+        lay.chains, lay.rules = chains, (inc, key, chains, through, AS, axes, L)      # (the rules: for the touch-ups)
+    else:
+        inc, key, chains, through, AS, axes, L = lay.rules
     lay.hold = {e: (u, HOLD_LEN * L[e]) for e, u in (hold or {}).items()}
     rad = _radius(lay)
     wanc = np.array([w_anc * (1.5 if key[v] else 1.0) for v in range(n)])
     X = AS.copy()
+    free = set(range(len(lay.edges)))
+    if spot is not None:
+        free, X, AS, L = _retouch(lay, A, AS, L, *spot[:3])
+        axis_dp *= spot[3]
+        through = {k: nl * spot[3] for k, nl in through.items()}
+        if spot[3] < 1:       # its firm strokes may bend too (but not those of AXIS_FIXED, which aren't free)
+            was_firm, lay.firm = lay.firm, lay.firm - free
+        wanc[:] = TOUCH_ANC
     rep = []
     dirs = bent = None
     legs = {}
@@ -1683,16 +1818,17 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
         rep, bad, close = _violations(lay, X, dirs, bent, legs, rad, margin=margin)
         return bad
     # phase 1: directions re-assigned from the current geometry, moderate weight
-    for it in range(N_ASSIGN):
+    n_assign, n_relax, n_straighten = (N_ASSIGN, N_RELAX, N_STRAIGHTEN) if spot is None else N_TOUCH_ROUNDS
+    for it in range(n_assign):
         dirs, bent = _assign(lay, X, chains, key, L, through, axes, axis_dp)
         bad = step(min(1.5 * 1.35 ** it, 6.0))
         if log:
             log(f"assign {it}: {len(dirs)} straight, {len(bent)} bent, {bad} spacing violations")
     # phase 2: frozen directions; edges that still deviate or collapse get one bend
-    for it in range(N_RELAX):
+    for it in range(n_relax):
         conv = []
         for e, d in list(dirs.items()):
-            if e in lay.firm:
+            if e in lay.firm or e not in free:
                 continue          # a firm axis stroke stays straight: the others give way
             ed = lay.edges[e]
             v = X[ed["b"]] - X[ed["a"]]
@@ -1711,7 +1847,7 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
                 conv.append(e)
         if it >= 4:      # stations still well under the minimum spacing: free one straight edge
             for pair in close:
-                es = [e for v in pair for e in inc[v] if e in dirs and e not in lay.firm]
+                es = [e for v in pair for e in inc[v] if e in dirs and e not in lay.firm and e in free]
                 if es:
                     e = max(es, key=lambda e: (L[e], -e))
                     d = dirs.pop(e)
@@ -1838,8 +1974,8 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
     # all kinks are tried at once; those near trouble are put off and then tried a few
     # at a time (west to east); a few that still cause trouble are given up
     failed, later = set(), set()
-    for it in range(N_STRAIGHTEN):
-        allc = {e: c for e, c in candidates().items() if e not in failed and e not in lay.firm}
+    for it in range(n_straighten):
+        allc = {e: c for e, c in candidates().items() if e not in failed and e not in lay.firm and e in free}
         cand = {e: c for e, c in allc.items() if e not in later}
         few = not cand
         cand = cand or allc
@@ -1895,7 +2031,28 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
         failed |= back
         if log:
             log(f"straighten {it}: {len(tried) - len(back)} of {len(tried)} kinks removed ({len(cand)} candidates)")
-    X = _exact(lay, X, dirs)
+    if spot is None:
+        X = _exact(lay, X, dirs)
+    else:
+        for e in sorted(bent):       # a bend this close to a station is no bend: the edge runs straight
+            v = X[lay.edges[e]["b"]] - X[lay.edges[e]["a"]]
+            al, be = np.linalg.lstsq(np.array([DIRS[d] for d in bent[e]]).T, v, rcond=None)[0]
+            if min(al, be) < TINY_LEG < max(al, be):
+                dirs[e] = bent.pop(e)[0 if al > be else 1]
+        for _ in range(2):
+            step(80.0)
+        # ... and the crowded stations just far enough apart, rather than the whole map scaled for them
+        pairs = set()
+        for _ in range(6):
+            Xe = _exact(lay, X, dirs, sorted(pairs))
+            D = np.linalg.norm(Xe[:, None] - Xe[None], axis=2)
+            more = {(int(a), int(b)) for a, b in zip(*np.nonzero(np.triu(D < MIN_SP, 1)))} - pairs
+            if not more:
+                break
+            pairs |= more
+        if not D[np.triu_indices(n, 1)].min() > 0.1 * MIN_SP:
+            return None          # two stations fell on one spot: this way doesn't work
+        X = Xe
     # hard guarantee of the minimum spacing: a uniform scale keeps every angle
     D = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(-1))
     np.fill_diagonal(D, np.inf)
@@ -1903,9 +2060,8 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
         f = MIN_SP / D.min() * 1.0001
         c = X.mean(0)
         X = (X - c) * f + c
-        A = (A - c) * f + c
         legs = {e: (a * f, b * f) for e, (a, b) in legs.items()}
-        lay.scale = f
+        lay.scale *= f
         if log:
             log(f"scaled by {f:.3f} to keep the minimum spacing")
     for v, nd in enumerate(lay.nodes):
@@ -1931,13 +2087,125 @@ def _place(lay, G, A, warped, water, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, 
             else:
                 (i, al), (j, be) = _decompose(v)
                 ed["bend"] = tuple(X[a] + DIRS[i] * al) if al > 1e-6 and be > 1e-6 else None
-    _unsharp(lay, X, log)
-    _order_lines(lay, X, chains, key)
-    _water(lay, A, X, water, warped)
-    for name, v in _city_cores(lay):
-        lay.labels.append((name, float(X[v, 0]), float(X[v, 1]), "city"))
     lay.X = X
-    lay.chains = chains
+    _unsharp(lay, X, log)
+    if spot is not None and spot[3] < 1:
+        lay.firm = was_firm
+    return lay
+
+
+def _finish(lay, A, warped, water):
+    """Steps 7-8 on the chosen drawing: the order of the lines in each corridor, waterways and area names."""
+    _order_lines(lay, lay.X, lay.chains)
+    _water(lay, A, lay.X, water, warped)
+    for name, v in _city_cores(lay):
+        lay.labels.append((name, float(lay.X[v, 0]), float(lay.X[v, 1]), "city"))
+    return lay
+
+
+def _retouch(lay, A, AS, L, nodes, reach, raw):
+    """Set up a touch-up (_place, spot) of the finished drawing lay around the stations
+    `nodes`: every station within `reach` of them goes back to where the geography puts it
+    (its pre-warped place, or smoothed along the strokes unless raw, carried to the drawing by
+    the affine map that fits its surroundings), its edges are free to take new directions and
+    every other edge keeps its own, and its length as far as it can. Returns (free edges,
+    positions, anchors, target lengths)."""
+    X = np.array([[nd["x"], nd["y"]] for nd in lay.nodes])
+    near = np.min([np.linalg.norm(X - X[v], axis=1) for v in nodes], axis=0) <= reach
+    src = A if raw else AS
+    c = src[near].mean(0)
+    T = _local_affine(src, X, c, max(2.0 * float(np.linalg.norm(src[near] - c, axis=1).max()), 8.0))
+    Y = X.copy()
+    Y[near] = T(src[near])
+    Y[near] += X[near].mean(0) - Y[near].mean(0)
+    free, L = set(), L.copy()
+    always = {e for lid, a, b, _ in AXIS_FIXED for e in _stretch(lay, lid, a, b)}
+    lay.frozen, lay.leg_len, lay.keep, segs = {}, {}, {}, {}
+    for e, ed in enumerate(lay.edges):
+        a, b = ed["a"], ed["b"]
+        v = A[b] - A[a]
+        lay.keep[e] = (v / (np.linalg.norm(v) + 1e-9), HOLD_ALL * L[e])
+        if (near[a] or near[b]) and e not in always:
+            free.add(e)
+        else:
+            pts = np.array(edge_polyline(lay, e))
+            seg = np.diff(pts, axis=0)
+            ln = np.linalg.norm(seg, axis=1)
+            d = [int(round(math.atan2(y, x) / (math.pi / 4))) % 8 for x, y in seg]
+            lay.frozen[e] = (d[0], d[-1])
+            L[e] = ln.sum()
+            segs[e] = list(zip(pts, pts[1:]))
+            v = pts[-1] - pts[0]
+            lay.keep[e] = (v / np.linalg.norm(v), 0.5 * np.linalg.norm(v))
+            if len(ln) == 2:
+                lay.leg_len[e] = tuple(ln)
+        ed["bend"] = None
+    D = np.linalg.norm(X[:, None] - X[None], axis=2)
+    D[near] = D[:, near] = np.inf
+    np.fill_diagonal(D, np.inf)
+    lay.was = {"need": D, "segs": segs, "gap": {}, "near": set(np.nonzero(near)[0].tolist())}
+    lay.xfer_t = [(a, b, t if near[a] or near[b] else D[a, b], f) for a, b, t, f in lay.xfer_t]
+    lay.anchor = Y.copy()
+    return free, Y, Y.copy(), L
+
+
+def _spots(lay):
+    """What a touch-up should mend, worst first: [(kind, its stations)] - lines turning back
+    on themselves, edges drawn backwards, stations on a track they aren't on, crossings that
+    aren't there and corners between stations. The default plan's first."""
+    out = {}
+    ends = lambda e: (lay.edges[e]["a"], lay.edges[e]["b"])  # noqa: E731
+
+    def add(rank, kind, vs):
+        vs = tuple(sorted(set(vs)))
+        out.setdefault((kind, vs), rank)
+    for key, _, v, _ in sharp_turns(lay, {lay.default, "plan"}):
+        add(0 if key == lay.default else 3, "sharp turn", (v,))
+    for e in _backwards(lay):
+        add(1, "backwards", ends(e))
+    for v, e in _on_track(lay):
+        add(1 if e in lay.prime else 4, "on a track", (v,))
+    for e, f in false_crossings(lay):
+        add(2, "false crossing", ends(e) + ends(f))
+    for e in _corners(lay):
+        add(1 if e in lay.prime else 4, "corner", ends(e))
+    return [k for k, _ in sorted(out.items(), key=lambda c: (c[1], c[0]))]
+
+
+def _surroundings(lay, X, nodes):
+    """How the edges around a spot run: {(edge, its directions)} of those with a station
+    within TOUCH's shortest reach of `nodes`."""
+    near = np.min([np.linalg.norm(X - X[v], axis=1) for v in nodes], axis=0) <= min(w[0] for w in TOUCH)
+    return frozenset((e, tuple(d for d, _ in drawn_dirs(lay, (ed["a"], ed["b"])))) for e, ed in enumerate(lay.edges)
+                     if near[ed["a"]] or near[ed["b"]])
+
+
+def _touch_up(lay, args, log=None):
+    """Mend the finished drawing one bad spot (_spots) at a time: the stations around it are laid
+    out again from the geography (_retouch) in a few ways (TOUCH), the rest of the drawing
+    keeping its directions and making room, and the best is kept if quality() improves. So the
+    odd kink that the whole layout ends up with goes without the rest being redrawn."""
+    q = quality(lay)["score"]
+    tried, n = collections.defaultdict(set), 0
+    with _Runner() as run:
+        while n < N_TOUCH:
+            # each spot is tried again (after the others) once what is around it has changed
+            X = np.array([[nd["x"], nd["y"]] for nd in lay.nodes])
+            spots = [(s, _surroundings(lay, X, s[1])) for s in _spots(lay)]
+            new = [(len(tried[s]), k) for k, (s, sig) in enumerate(spots) if sig not in tried[s]]
+            if not new:
+                break
+            spot, sig = spots[min(new)[1]]
+            tried[spot].add(sig)
+            n += 1
+            outs = run([(lay, *args, dict(spot=(spot[1], *way))) for way in TOUCH])
+            qs = [math.inf if o is None else quality(o)["score"] for o in outs]
+            k = int(np.argmin(qs))
+            if log:
+                log(f"touch-up: {spot[0]} at {', '.join(lay.nodes[v]['name'] for v in spot[1])}: {q} -> {qs[k]} {TOUCH[k]}"
+                    f"{'' if qs[k] < q - 1e-9 else ' (left)'}")
+            if qs[k] < q - 1e-9:
+                lay, q = outs[k], qs[k]
     return lay
 
 
@@ -2036,12 +2304,12 @@ def _unsharp(lay, X, log=None):
             a, b = ed["a"], ed["b"]
             old = ed["bend"]
             pts_old = [X[a]] + ([np.array(old)] if old is not None else []) + [X[b]]
-            c_old, (x_old, g_old) = cost(e), clearance(e, pts_old)
+            c_old, (x_old, g_old), n_old = cost(e), clearance(e, pts_old), len(_doubled(lay, (a, b)))
             best = None
             for ds, off in _edge_shapes(X[b] - X[a]):
                 ed["bend"] = None if off is None else tuple(X[a] + off)
                 c = cost(e)
-                if c < c_old - 1e-9 and (best is None or c < best[0] - 1e-9):
+                if c < c_old - 1e-9 and (best is None or c < best[0] - 1e-9) and len(_doubled(lay, (a, b))) <= n_old:
                     pts = [X[a]] + ([X[a] + off] if off is not None else []) + [X[b]]
                     nx, g = clearance(e, pts)
                     if nx <= x_old and g >= min(g_old, UNSHARP_GAP):
@@ -2212,14 +2480,71 @@ def sharp_turns(lay, keys=None):
     return out
 
 
+def _on_track(lay):
+    """Stations drawn on a track they aren't on: {(station, edge)}, where one plan shows both,
+    the station sits on the edge's strokes (or touches them) and is really more than
+    TRACK_KM from it. It reads as a stop of that line."""
+    shown = collections.defaultdict(set)          # plan -> its stations; its edges
+    for (key, _), (path, _) in lay.paths.items():
+        if not key.endswith(PRE):
+            shown[key].add(frozenset(path))
+    plans = {k: (frozenset().union(*vs), {e for (key, _), (path, _) in lay.paths.items() if key == k for e in _path_edges(lay, path)})
+             for k, vs in shown.items()}
+    X = np.array([[nd["x"], nd["y"]] for nd in lay.nodes])
+    out = set()
+    for e, ed in enumerate(lay.edges):
+        pts = np.array(edge_polyline(lay, e))
+        reach = (len(ed["lines"]) - 1) / 2 * PITCH + TRACK_TOUCH
+        for v in np.nonzero(np.all((X > pts.min(0) - reach) & (X < pts.max(0) + reach), axis=1))[0]:
+            v = int(v)
+            if v in (ed["a"], ed["b"]) or min(_seg_dist(X[v], p, q)[0] for p, q in zip(pts, pts[1:])) >= reach:
+                continue
+            if _seg_dist(lay.nodes[v]["geo"], lay.nodes[ed["a"]]["geo"], lay.nodes[ed["b"]]["geo"])[0] < TRACK_KM:
+                continue
+            if any(v in vs and e in es for vs, es in plans.values()):
+                out.add((v, e))
+    return out
+
+
+def _doubled(lay, nodes=None):
+    """Pairs of edges drawn leaving a station the same way, one on top of the other (at `nodes`,
+    default: every station)."""
+    at = collections.defaultdict(lambda: collections.defaultdict(list))
+    want = None if nodes is None else set(nodes)
+    for e, ed in enumerate(lay.edges):
+        if want is not None and not want & {ed["a"], ed["b"]}:
+            continue
+        a, b = ((lay.nodes[v]["x"], lay.nodes[v]["y"]) if lay.X is None else lay.X[v] for v in (ed["a"], ed["b"]))
+        m = ed["bend"]
+        for v, p, q in ((ed["a"], a, b if m is None else m), (ed["b"], b, a if m is None else m)):
+            if want is None or v in want:
+                at[v][round(math.atan2(q[1] - p[1], q[0] - p[0]) / (math.pi / 4)) % 8].append(e)
+    return [p for v in sorted(at) for es in at[v].values() for p in itertools.combinations(es, 2)]
+
+
+def _corners(lay):
+    """Edges drawn with a bend of 90 degrees or more between their two stations: a detour that
+    looks like a stop is missing at its corner."""
+    out = []
+    for e in range(len(lay.edges)):
+        pts = np.array(edge_polyline(lay, e))
+        if len(pts) == 3:
+            u, v = pts[1] - pts[0], pts[2] - pts[1]
+            if u @ v < 0.1 * np.linalg.norm(u) * np.linalg.norm(v):
+                out.append(e)
+    return out
+
+
 def quality(lay):
     """How clean the drawing is, over the lines of the default plan and of the plan: bends,
     zig-zags and sharp turns along the lines, edge crossings drawn and in the real geography
     (straight station-to-station segments), pairs of edges where two lines cross that really
     don't (false_crossings), edges drawn backwards (more than 90
     degrees off the real direction), walk-linked interchanges drawn apart (more than XFER_FAR
-    times the distance they are pulled to), and score = bends + 2 zig-zags + 5 sharp turns +
-    3 false crossings + 5 backwards + 20 x (uniform rescale - 1) + W_APART apart."""
+    times the distance they are pulled to), stations drawn on a track they aren't on (_on_track:
+    all, on the default plan's edges), edges with a 90-degree corner (_corners: all, the default
+    plan's) and edges drawn one over the other (_doubled). score weighs them up (bends 1), with
+    W_SCALE x (uniform rescale - 1) and W_APART per interchange apart."""
     keys = {k for k in (lay.default, "plan") if k}
     bends = zz = sharp = 0
     for (key, _), (path, _) in sorted(lay.paths.items()):
@@ -2235,10 +2560,15 @@ def quality(lay):
     for a, b, t, f in _xfer_pairs(lay, _radius(lay)):
         A, B = lay.nodes[a], lay.nodes[b]
         apart += _walk_pair(lay, a, b) and math.hypot(A["x"] - B["x"], A["y"] - B["y"]) > XFER_FAR * t * getattr(lay, "scale", 1.0)
-    score = (bends + 2 * zz + 5 * sharp + 3 * false + 5 * back + 20 * (getattr(lay, "scale", 1.0) - 1) +
-             W_APART * apart)
+    on = _on_track(lay)
+    track = len({v for v, e in on}), len({v for v, e in on if e in lay.prime})
+    corner = _corners(lay)
+    corners = len(corner), len([e for e in corner if e in lay.prime])
+    doubled = len(_doubled(lay))
+    score = (bends + 2 * zz + 8 * sharp + 3 * false + 5 * back + W_SCALE * (getattr(lay, "scale", 1.0) - 1) +
+             W_APART * apart + 3 * sum(track) + 3 * corners[0] + 10 * corners[1] + 5 * doubled)
     return {"bends": bends, "zigzags": zz, "sharp": sharp, "crossings": len(xd), "geo_crossings": len(xg), "false": false, "backwards": back,
-            "apart": apart, "score": round(float(score), 1)}
+            "apart": int(apart), "on_track": track, "corners": corners, "doubled": doubled, "score": round(float(score), 1)}
 
 
 def edge_polyline(lay, e):
@@ -2353,7 +2683,7 @@ def _cache_key(nets):
 
 def layout_json(nets, log=None, cache=True):
     """to_json(compute(nets)), reused from a cache in the temp folder when nothing it depends
-    on changed (a layout takes ~15-60 s; quick builds and re-runs skip it)."""
+    on changed (a layout takes a few minutes; quick builds and re-runs skip it)."""
     path = os.path.join(tempfile.gettempdir(), "dfwt-schematic", _cache_key(nets) + ".json") if cache else None
     if path and os.path.exists(path):
         try:
