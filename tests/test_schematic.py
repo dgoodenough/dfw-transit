@@ -131,6 +131,45 @@ class SchematicLayoutTests(unittest.TestCase):
         wrong = [p for p in schematic.false_crossings(self.lay) if any("E26" in lines[a] and "E14" in lines[b] for a, b in (p, p[::-1]))]
         self.assertEqual(wrong, [])
 
+    def drawn(self, a, b):
+        """The edge between two stations as drawn from a to b: its points."""
+        a, b = (self.lay.nodes.index(self.node(n)) for n in (a, b))
+        pts = [np.array(p) for p in schematic.edge_polyline(self.lay, self.lay.eidx[(min(a, b), max(a, b))])]
+        return pts if a < b else pts[::-1]
+
+    def test_dnt_west_stays_clear_of_the_market_center_trunk(self):
+        # the owner: DNT West "doesn't meet up with those lines - this makes it look like there
+        # is an infill opportunity". Between Turtle Creek and Pearl / Cedar Springs it bowed west
+        # in a 90-degree corner that touched the Market Center - Burbank trunk; it runs down
+        # between the two stations' own columns, east of the trunk
+        pts = self.drawn("Turtle Creek", "Pearl / Cedar Springs")
+        xs = [p[0] for p in pts]
+        self.assertGreaterEqual(min(xs), min(xs[0], xs[-1]) - 1e-6, pts)
+        self.assertGreater(min(xs), max(self.node(n)["x"] for n in ("Burbank", "Market Center")) + 1.0, pts)
+
+    def test_arlington_runs_on_eastwards(self):
+        # the owner: "these could be straightened out". From Mesquite Street through Downtown
+        # Arlington and the stadiums to Six Flags the line never heads back west (the stadiums
+        # were drawn west of Downtown Arlington)
+        names = ["Mesquite Street / Border", "Downtown Arlington", "Cowboys/Rangers Stadiums", "Six Flags"]
+        xs = [p[0] for a, b in zip(names, names[1:]) for p in self.drawn(a, b)]
+        self.assertTrue(all(x1 >= x0 - 1e-6 for x0, x1 in zip(xs, xs[1:])), xs)
+
+    def test_davis_drive_is_not_on_the_line_to_fielder_road(self):
+        # the owner: "just feels like a bug". Davis Drive, a stop east of Fielder Road, was
+        # drawn on the track that runs south from Fielder Road to South Arlington
+        self.assertGreater(self.node("Davis Drive")["x"], self.node("Fielder Road")["x"])
+        on = {(self.lay.nodes[v]["name"], e) for v, e in schematic._on_track(self.lay)}
+        self.assertNotIn("Davis Drive", {n for n, _ in on})
+
+    def test_no_corner_between_stations_and_no_edge_backwards(self):
+        # over the default plan's lines: no edge turns 90 degrees between its two stations
+        # (it reads as a missing stop), and hardly any runs against its real direction
+        name = lambda e: tuple(self.lay.nodes[self.lay.edges[e][k]]["name"] for k in "ab")  # noqa: E731
+        self.assertEqual([name(e) for e in schematic._corners(self.lay) if e in self.lay.prime], [])
+        self.assertLessEqual(len(schematic._backwards(self.lay)), 1, [name(e) for e in schematic._backwards(self.lay)])
+        self.assertLessEqual(schematic.quality(self.lay)["on_track"][1], 3)
+
     def test_walk_linked_stations_are_pulled_together(self):
         # most walk transfers end up together: one interchange node (stations a short walk
         # apart are merged), or, for pairs within the walk radius kept as two nodes, near the

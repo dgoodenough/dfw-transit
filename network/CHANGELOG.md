@@ -635,3 +635,14 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
   years don't change. The 2 million plan carries 2.32M daily trips in 2100 instead of 1.94M; the current track 205k
   instead of 178k. Nothing differs before 2060.
 - With no added service, eight lines would be over full by 2100, the Beltline Line the most (115%). The page says so.
+
+## v2.17.2 — Diagram touch-ups (owner's screenshots)
+
+- **DNT West** runs straight down from Turtle Creek to Pearl / Cedar Springs. It used to bow west and touch the Market
+  Center - Burbank trunk in a corner that looked like a missing station.
+- **Arlington:** the line runs on eastwards from Mesquite Street through Downtown Arlington and the stadiums to Six Flags
+  (the stadiums were drawn west of downtown), and Davis Drive is no longer drawn on top of the Fielder Road track.
+- **The cause, everywhere.** The score that picks a drawing didn't count 90-degree corners between two stations, stations
+  drawn on a track they aren't on, or tracks drawn over each other. It does now, and the finished drawing is mended one bad
+  spot at a time (`_touch_up` in `dfwt/schematic.py`), leaving the rest as it was. All three versions are redrawn.
+- Lines, stations and figures don't change.
