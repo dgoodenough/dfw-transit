@@ -536,7 +536,9 @@ function placeLabels() {
         if (!inView(b) || hits(b, base)) return;
         if (i >= 8) { const d = off(b, s.x, s.y); if (openSt.some(m => m !== n && off(b, m.shape.x, m.shape.y) < d)) return; }
         const on = lineCost([b[0] - lm, b[1] - lm, b[2] + lm, b[3] + lm]), over = on || far || i >= 8 ? foreign(b, n.v, s.x, s.y) : 0;
-        out.push({b, rows, on, over, c: over * 30 + on * 3 + i * 0.25 + (far ? 8 : i >= 8 ? 2.5 : 0) + (rows.length > 1 ? 1.5 : 0) + (short ? 12 : 0)});
+        // beside another open station, where that one's name may have to go
+        const taken = openSt.some(m => m !== n && m.shape.x > b[0] - fs * 5 && m.shape.x < b[2] + fs * 5 && m.shape.y > b[1] - fs * 0.6 && m.shape.y < b[3] + fs * 0.6);
+        out.push({b, rows, on, over, c: (taken ? 1 : 0) + over * 30 + on * 3 + i * 0.25 + (far ? 8 : i >= 8 ? 2.5 : 0) + (rows.length > 1 ? 1.5 : 0) + (short ? 12 : 0)});
       });
     }
     out.sort((a, b) => a.c - b.c);
@@ -583,7 +585,11 @@ function placeLabels() {
         const t = el('text', {class: 'lbl' + (n.open ? '' : ' fut') + (lines(n) > 1 ? ' x' : ''), 'data-v': n.v, x: b[0].toFixed(3),
           y: (b[1] + fs * 1.05 * 0.8).toFixed(3), 'font-size': fs.toFixed(4), 'stroke-width': (2.6 / k).toFixed(4)}, G.lbl);
         if (best.rows.length === 1) t.textContent = best.rows[0];
-        else best.rows.forEach((r, i) => { const ts = el('tspan', {x: b[0].toFixed(3), dy: i ? (fs * 1.05).toFixed(4) : 0}, t); ts.textContent = r; });
+        else {                 // two rows left of their station line up on its side
+          const left = b[2] < s.x, x = (left ? b[2] : b[0]).toFixed(3);
+          if (left) t.setAttribute('text-anchor', 'end');
+          best.rows.forEach((r, i) => { const ts = el('tspan', {x, dy: i ? (fs * 1.05).toFixed(4) : 0}, t); ts.textContent = r; });
+        }
       });
     }
     return {todo, left, cost, placed};
@@ -657,7 +663,7 @@ function segsCross(p, q, a, b) {
 }
 // a station name as one row, and (over WRAP characters) as two rows broken at the slash or
 // space nearest its middle ("Southwestern Medical / District/Parkland")
-const WRAP = 20;
+const WRAP = 13;
 function wrapName(name) {
   const out = [[name]];
   if (name.length <= WRAP) return out;

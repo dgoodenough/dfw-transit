@@ -675,3 +675,15 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
 - `tools/make_poster.py` writes `docs/dfw-rail-poster.pdf`: the Rail diagram in 2100 at 60 x 42 inches with all 381 stations
   named, downtown Dallas and downtown Fort Worth enlarged, and a key to the 24 lines. It reads the diagram from
   `docs/map.html`, so run it after the page is redrawn.
+
+## v2.17.6 — Diagram: room for the DNT West's names
+
+- The DNT West ran one track's width from both the Green Line and the DNT East, so its station names stood beyond the next
+  line over. The gap to the Green Line is now wide enough for them: every name from Frankford / Vail to Oak Lawn is beside its
+  own line. Any line boxed in like that for four stations or more gets the same treatment (`dfwt/room.py`).
+- No line bends more than it did; the rest of the Rail diagram shifts a little and is about 4% wider. BRT and Rail + BRT had no
+  such stretch and are unchanged.
+- On the page, names over 13 characters (was 20) may take two lines, set against their station's side, and a name keeps to the
+  side with no other station beside it: about 5% more names fit, none on another line.
+- The poster's enlarged panels follow their stations instead of fixed coordinates, and the map is scaled to fit the page. Fewer names
+  are reached across another line (7 on the main map, were 14).

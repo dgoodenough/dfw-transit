@@ -95,6 +95,9 @@ Method
    straight edge exactly octilinear; each bent edge is drawn as two octilinear
    legs. If any two stations were still under MIN_SP, the whole layout is
    scaled uniformly (angles unchanged) so the minimum spacing always holds.
+   Then a line boxed in between two others for several stations, with no room
+   for their names on either side, gets a wider gap on one side (dfwt/room.py):
+   every piece keeps its direction, and the rest moves as little as it can.
 7. **Line ordering.** In each chain the lines get one order; permutations are
    improved by local search minimizing crossings at the junctions, measured
    geometrically from each line's port position.
@@ -120,7 +123,7 @@ import tempfile
 
 import numpy as np
 
-from . import config, geo, waterways
+from . import config, geo, room, waterways
 
 PRE = "#pre"          # paths key suffix: a rerouted line's routing before its reroute opens
 MIN_SP = 1.0          # minimum distance between station centres
@@ -1685,6 +1688,7 @@ def _compute(nets, log=None):
             score, out = q["score"], again
     if TOUCH:
         out = _touch_up(out, rest[1:], log)
+    out = room.make_room(out, log)
     return _finish(out, A, warped, water)
 
 
@@ -2636,7 +2640,7 @@ def _cache_key(nets):
     """A digest of everything a layout depends on: the code, the waterways and every
     scenario's stations, stop sequences, segment geometry and transfers."""
     h = hashlib.sha256()
-    for path in (__file__, waterways.__file__, _water_path()):
+    for path in (__file__, room.__file__, waterways.__file__, _water_path()):
         if os.path.exists(path):
             with open(path, "rb") as f:
                 h.update(f.read())

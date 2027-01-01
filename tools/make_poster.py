@@ -15,10 +15,13 @@ again, enlarged, in panels of their own (PANELS).
 """
 import argparse
 import collections
+import colorsys
 import datetime
+import itertools
 import math
 import os
 import random
+import re
 import sys
 
 import numpy as np
@@ -40,7 +43,6 @@ S2 = math.sqrt(0.5)
 # ---------------------------------------------------------------- the network drawn
 def readable(color, need=2.0):
     """The page's colour guard (map.html lineColor) on white paper."""
-    import colorsys
     rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     lum = lambda c: sum(w * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for w, v in zip((0.2126, 0.7152, 0.0722), c))  # noqa: E731
     h, li, s = colorsys.rgb_to_hls(*rgb)
@@ -180,14 +182,14 @@ def _marker(pts):
 def _wraps(name, most=3):
     """A name on one line, and the evenest ways to set it on two and three (broken after a slash
     or at a space, never leaving a slash or dot at the start of a line)."""
-    words, out = name.split(" "), [[name]]
+    words, out = re.split(r" |(?<=[^ /]/)(?=[^ /])", name), [[name]]
+    where = list(itertools.accumulate([0] + words, lambda at, t: name.index(t, at) + len(t)))
     breaks = [i for i in range(1, len(words)) if words[i] not in ("/", "·", "-", "&") and not (words[i - 1] in ("M", "N", "S", "E", "W", "St"))]
-    lines = lambda cut: [" ".join(words[a:b]) for a, b in zip((0,) + cut, cut + (len(words),))]  # noqa: E731
-    import itertools
+    lines = lambda cut: [name[where[a]:where[b]].strip() for a, b in zip((0,) + cut, cut + (len(words),))]  # noqa: E731
     for n in range(1, most):
         opts = [lines(c) for c in itertools.combinations(breaks, n)]
         if opts:
-            best = min(opts, key=lambda o: (max(map(len, o)) - 1.5 * sum(x.endswith((" /", " ·")) for x in o[:-1]), len(o[0])))
+            best = min(opts, key=lambda o: (max(map(len, o)) - 1.5 * sum(x.endswith(("/", " ·")) for x in o[:-1]), len(o[0])))
             if max(map(len, best)) < 0.85 * max(map(len, out[-1])):
                 out.append(best)
     return out
@@ -310,6 +312,10 @@ class Labels:
         cost = cost + 60.0 * _overlap(A, T, 0.06 * sz).sum(1) + 8.0 * (_overlap(A, T, 0.22 * sz).any(1))
         cost += 120.0 * _overlap(A, M, 0.1 * sz).sum(1) + 6.0 * _overlap(A, M, 0.45 * sz).sum(1)
         cost += 120.0 * _overlap(B, M, 0.15 * sz).sum(1)
+        along = np.abs(B[:, None, 4] * T[None, :, 4] + B[:, None, 5] * T[None, :, 5]) > 0.95       # a leader lost on a track it runs along
+        cost += 25.0 * (_overlap(B, T, 0.0).astype(bool) & along).any(1)
+        other = ~_overlap(self.marks[[self.mark_of[v]]], T, 0.0).astype(bool)[0]
+        cost += 12.0 * (_overlap(B, T, 0.0).astype(bool) & other[None]).any(1)        # ... or over a line the station isn't on
         cost += 80.0 * _overlap(A, self.marks[[self.mark_of[v]]], 0.0).sum(1)
         if len(self.blocks):
             cost += 200.0 * _overlap(A, near(self.blocks), 0.3 * sz).sum(1)
@@ -655,9 +661,10 @@ def _dense(P, step=0.25):
 
 # ---------------------------------------------------------------- the poster
 K, SIZE = 32.0, 12.0                # points per layout unit, and the names' size, on the main map
-PANELS = (                          # enlargements: title, the part of the layout (x0, y0, x1, y1), where (page corner x, y, width)
-    ("Downtown Dallas", (11.5, -3.2, 26.6, 14.85), "right", 830),
-    ("Downtown Fort Worth", (-45.3, 4.3, -28.0, 17.9), "left", 900),
+PANELS = (                          # enlargements: title, the stations at the left, top, right and bottom of the part shown
+                                    # (and how far past them it goes, in layout units), which side of the page, width
+    ("Downtown Dallas", (("Commerce / Fort Worth Avenue", 0.5), ("Central / Hall", 0.7), ("Deep Ellum", 1.1), ("Union Station", 1.2)), "right", 900),
+    ("Downtown Fort Worth", (("TCU", 0.5), ("Courthouse", 1.0), ("Trinity Bluff", 0.5), ("La Gran Plaza", 0.6)), "left", 900),
 )
 MARGIN = 54.0
 KEY = 2590.0, 2366.0                # the line key's top left corner; it runs to the margins
@@ -677,6 +684,13 @@ def main():
         sys.exit("no room for: " + ", ".join(missing))
 
 
+def enlarged(net, ends):
+    """The part of the layout (x0, y0, x1, y1) between the four stations of a panel."""
+    at = {name: net.P[v] for v, name in net.name.items() if v in set(net.stations)}
+    (a, da), (b, db), (c, dc), (d, dd) = ends
+    return at[a][0] - da, at[b][1] - db, at[c][0] + dc, at[d][1] + dd
+
+
 def poster(data, year, out, w=60 * 72.0, h=42 * 72.0):
     """Writes the poster; returns the names of stations it has no clear place for (to be none)."""
     net, fonts = Net(data, year), Fonts()
@@ -684,15 +698,17 @@ def poster(data, year, out, w=60 * 72.0, h=42 * 72.0):
     P = net.P[net.stations]
     top = 210.0
     lo, hi = P.min(0), P.max(0)
-    main_ = Drawing(page, net, K, (lo[0], lo[1]), (MARGIN + 215, top + 70), None, SIZE)
-    for _, (x0, y0, x1, y1), *_ in PANELS:        # the parts enlarged, on a faint tint
+    k = min(K, (h - MARGIN - 24 - top - 70) / (hi[1] - lo[1]))
+    panels = [(title, enlarged(net, ends), side, pw) for title, ends, side, pw in PANELS]
+    main_ = Drawing(page, net, k, (lo[0], lo[1]), (MARGIN + 215, top + 70), None, SIZE)
+    for _, (x0, y0, x1, y1), *_ in panels:        # the parts enlarged, on a faint tint
         a, b = main_.xy((x0, y0)), main_.xy((x1, y1))
         page.box(*a, *(b - a), fill=TINT, r=10)
     _clipped(page, 0, top - 11, w, h - top + 11, 0, main_.network)
 
     # where the panels go, and the part of the main map each enlarges
     frames, blocks = [], []
-    for title, (x0, y0, x1, y1), side, pw in PANELS:
+    for title, (x0, y0, x1, y1), side, pw in panels:
         k = pw / (x1 - x0)
         ph = (y1 - y0) * k
         px, py = (w - MARGIN - pw if side == "right" else MARGIN), top + 34
@@ -704,9 +720,10 @@ def poster(data, year, out, w=60 * 72.0, h=42 * 72.0):
     within = (MARGIN - main_.o[0], top - main_.o[1], w - MARGIN - main_.o[0], h - MARGIN - main_.o[1])
 
     # the main map: every name outside the downtowns, and as many as fit inside them
-    lab = Labels(net, K, SIZE, fonts, within, None, blocks, inside)
+    lab = Labels(net, main_.k, SIZE, fonts, within, None, blocks, inside)
     placed = lab.place()
     missing = [net.name[v] for v in lab.bad]
+    missing += [f"{net.name[v]} (covered)" for v in net.stations if _overlap(lab.marks[[lab.mark_of[v]]], lab.blocks, 0.0).any()]
     only = {v for v in net.stations if v not in placed}       # named in a panel alone
     main_.labels(placed)
     used = np.vstack([taken(main_, lab, placed), [np.array(b) + np.r_[main_.o, 0, 0, 0, 0] for b in blocks]])
@@ -735,7 +752,7 @@ def poster(data, year, out, w=60 * 72.0, h=42 * 72.0):
         _clipped(page, px, py, pw, ph, 14, draw)
         page.box(px, py, pw, ph, stroke=INK, width=1.6, r=14)
         page.text(px + 2, py - 10, title, "Head", 26, INK)
-        page.text(px + pw - 2, py - 10, f"Enlarged {k / K:.1f} times", "Text", 13, MUTED, "r")
+        page.text(px + pw - 2, py - 10, f"Enlarged {k / main_.k:.1f} times", "Text", 13, MUTED, "r")
         only -= set(got)
     missing += [net.name[v] for v in only]
 
