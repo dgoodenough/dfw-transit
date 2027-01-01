@@ -1878,6 +1878,17 @@ def _place(lay, G, A, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, ax
     def going(f, v):    # straight edge f's direction, leaving node v
         return dirs[f] if lay.edges[f]["a"] == v else (dirs[f] + 4) % 8
 
+    def leaves(e, v):     # the way edge e is drawn leaving node v
+        if e in dirs:
+            return going(e, v)
+        return bent[e][0] if lay.edges[e]["a"] == v else (bent[e][1] + 4) % 8
+
+    def doubles(e, d):    # would e, made straight in direction d, cover another edge at a station it now leaves clear?
+        for v, g in ((lay.edges[e]["a"], d), (lay.edges[e]["b"], (d + 4) % 8)):
+            if leaves(e, v) != g and any(f != e and leaves(f, v) == g for f in inc[v]):
+                return True
+        return False
+
     def restore(e, was):
         dirs.pop(e, None)
         bent.pop(e, None)
@@ -1976,6 +1987,8 @@ def _place(lay, G, A, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, ax
     failed, later = set(), set()
     for it in range(n_straighten):
         allc = {e: c for e, c in candidates().items() if e not in failed and e not in lay.firm and e in free}
+        if spot is not None:      # (a touch-up never straightens one line onto another that leaves the same station)
+            allc = {e: c for e, c in allc.items() if not doubles(e, c[1])}
         cand = {e: c for e, c in allc.items() if e not in later}
         few = not cand
         cand = cand or allc

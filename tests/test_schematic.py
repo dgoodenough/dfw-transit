@@ -162,6 +162,15 @@ class SchematicLayoutTests(unittest.TestCase):
         on = {(self.lay.nodes[v]["name"], e) for v, e in schematic._on_track(self.lay)}
         self.assertNotIn("Davis Drive", {n for n, _ in on})
 
+    def test_woodhaven_is_not_on_the_tre(self):
+        # FW Green to Woodhaven was drawn over the TRE east of Airport / Beach, so the TRE seemed
+        # to start at Woodhaven (really 3 km from it): the two leave that station different ways
+        ways = [p[1] - p[0] for p in (self.drawn("Airport / Beach", n) for n in ("Riverside / Race St", "Trinity Lakes"))]
+        u, v = (w / np.linalg.norm(w) for w in ways)
+        self.assertLess(u @ v, 0.8)
+        on = {self.lay.nodes[v]["name"] for v, _ in schematic._on_track(self.lay)}
+        self.assertFalse(on & {"Woodhaven", "Riverside / Race St"}, on)
+
     def test_no_corner_between_stations_and_no_edge_backwards(self):
         # over the default plan's lines: no edge turns 90 degrees between its two stations
         # (it reads as a missing stop), and hardly any runs against its real direction
