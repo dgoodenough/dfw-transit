@@ -45,9 +45,9 @@ class PosterTests(unittest.TestCase):
                 self.assertGreater(os.path.getsize(out), 20000)
         finally:
             self.mp.Page.text = text
-        said = re.sub(r"\s+", " ", " ".join(drawn))
+        said = re.sub(r"\s", "", "".join(drawn))          # (a name may be on two or three lines)
         for name in self.mp.Net(self.data, 2100).name.values():
-            self.assertIn(name, said)
+            self.assertIn(re.sub(r"\s", "", name), said)
 
 
 if __name__ == "__main__":

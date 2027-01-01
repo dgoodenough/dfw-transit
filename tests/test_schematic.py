@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dfwt import config, schematic  # noqa: E402
+from dfwt import config, room, schematic  # noqa: E402
 from dfwt.network import Network  # noqa: E402
 
 
@@ -295,6 +295,11 @@ class SchematicLayoutTests(unittest.TestCase):
             self.assertIn(n, names)
         self.assertTrue(self.lay.water["rivers"] and self.lay.water["lakes"])
 
+    def test_names_have_room_beside_their_own_line(self):
+        # the DNT West ran so close between the Green Line and the DNT East that its names stood
+        # beyond the next line over: no line is boxed in like that for several stations in a row
+        self.assertEqual(room.boxed(self.lay), [])
+
     def test_rivers_are_whole_and_join_up(self):
         # each river is one continuous course; the forks end on the river they flow into
         rivers = {r["name"]: r["pts"] for r in self.lay.water["rivers"]}
@@ -362,6 +367,29 @@ class SchematicRuleTests(unittest.TestCase):
         schematic._order_lines(lay, X, schematic._chains(lay)[2])
         along = [lay.edges[lay.eidx[(min(a, b), max(a, b))]]["lines"][::1 if a < b else -1] for a, b in zip(run, run[1:])]
         self.assertEqual(len({tuple(o) for o in along}), 1, along)
+
+    def test_a_boxed_in_line_gets_room_and_nothing_bends(self):
+        # three lines north, one unit apart, tied together by a line across them: the middle one's
+        # names fit on neither side until one gap is wide enough
+        xy = [(x, 2.0 * y) for x in (0, 1, 2) for y in range(7)] + [(-3, 6), (5, 6)]
+        up = [[7 * k + i for i in range(7)] for k in range(3)]
+        across = [21, 3, 10, 17, 22]
+        paths = {"A": up[0], "B": up[1], "C": up[2], "D": across}
+        lay = _toy(xy, [e for p in paths.values() for e in zip(p, p[1:])], paths)
+        lay.X, lay.chains = np.array(xy, float), schematic._chains(lay)[2]
+        for nd in lay.nodes:
+            nd["name"] = "Long name / Here"
+        self.assertEqual([(l, len(r)) for l, r, _ in room.boxed(lay)], [("B", 5)])
+        out = room.make_room(lay)
+        self.assertEqual(room.boxed(out), [])
+        for ed in out.edges:
+            v, was = (x.X[ed["b"]] - x.X[ed["a"]] for x in (out, lay))
+            self.assertAlmostEqual(float(v @ was / np.linalg.norm(v) / np.linalg.norm(was)), 1.0, 6)
+        self.assertLess(float(np.abs(out.X - lay.X).max()), 4.0)
+
+    def test_a_name_breaks_after_a_slash(self):
+        self.assertAlmostEqual(room.name_width("Mockingbird / Airdrome"), room.CHAR * len("Mockingbird /"))
+        self.assertAlmostEqual(room.name_width("Brookhaven"), room.CHAR * len("Brookhaven"))
 
     def test_a_river_crosses_what_the_real_one_crosses(self):
         # a meander over one track and back is not a crossing; the track it really crosses is
