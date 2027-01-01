@@ -655,3 +655,11 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
 - **The cause.** Mending a spot took the bend out of the TRE there without checking that FW Green already left the station that
   way. A second pass over the spots the first one leaves (`_touch_up` in `dfwt/schematic.py`) no longer does that.
 - Lines, stations and figures don't change.
+
+
+## v2.17.4 — Diagram: station names off other lines
+
+- Zoomed out, no station's name is printed on a line that doesn't run through the station, or on the far side of one: it read
+  as a stop of that line (Woodhaven on the TRE). Names try more places, and interchanges left without one are tried again first.
+- Where there is no clear place, the name waits until you zoom in or point at the station. A merged interchange may show its
+  first name alone ("Akard" for "Akard · Metro Center").

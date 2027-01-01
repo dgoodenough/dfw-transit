@@ -259,7 +259,7 @@ function draw() {
       const a = lp.at[lp.stopAt[runStart]], b = lp.at[lp.stopAt[k]];
       if (a === undefined || b === undefined) return;
       const pts = lp.pts.slice(a, b + 1);
-      drawnRuns.push({pts, fut: st === 'fut'});
+      drawnRuns.push({pts, fut: st === 'fut', id: ln.id});
       if (st === 'new') el('path', {class: 'glow' + (anim ? ' fadein' : ''), d: dstr(pts), style: sw(2.7 * (W[ln.mode] || W.metro)), 'data-l': ln.id}, G.glow);
       if (st !== 'fut') openLines.add(ln.id);
       stroke(st === 'fut' ? G.future : G.lines, ln, pts, st === 'fut', st === 'new' && anim);
@@ -404,7 +404,10 @@ function nodeName(v) {
 // ---------------------------------------------------------------- labels (greedy, 8 positions, redone per zoom)
 // Station markers are hard obstacles, other labels are hard obstacles with a
 // little air around them, drawn lines are a cost (zoomed out, a minor station
-// whose label would sit on lines is left for the hover tooltip). Stations sharing a name
+// whose label would sit on lines is left for the hover tooltip, and so is any station whose
+// label would sit on, or beyond, an open line that doesn't run through it: it would read as
+// a stop of that line). A station left without a name that way is tried again before the others, and
+// the best of a few such rounds is drawn. Stations sharing a name
 // (SD.lead groups "Uptown", "Uptown", "Irving W3", ...) are labelled once while
 // they are close together on screen. Area names are placed first, at the
 // overview only, in the nearest clear space to their spot.
@@ -417,10 +420,11 @@ function placeLabels() {
   const small = host.clientWidth <= 640;
   const k = view.k, kf = k / (fitK || k), px = Math.max(9.5, Math.min(small ? 11.5 : 13, (small ? 8 : 9) + Math.log2(kf) * 1.6 + 1.5)), fs = px / k;
   meas.font = `500 ${px}px Barlow, "Helvetica Neue", Arial, sans-serif`;
-  const cell = fs * 1.2, grid = new Map(), lineGrid = new Set(), openGrid = new Set(), lc = fs * 0.5;
+  const cell = fs * 1.2, lineGrid = new Set(), openGrid = new Set(), lc = fs * 0.5;
+  let grid = new Map();
   const key = (i, j) => i + ',' + j;
   const addBox = b => { for (let i = Math.floor(b[0] / cell); i <= Math.floor(b[2] / cell); i++) for (let j = Math.floor(b[1] / cell); j <= Math.floor(b[3] / cell); j++) { const kk = key(i, j); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(b); } };
-  const hits = b => { for (let i = Math.floor(b[0] / cell); i <= Math.floor(b[2] / cell); i++) for (let j = Math.floor(b[1] / cell); j <= Math.floor(b[3] / cell); j++) for (const o of grid.get(key(i, j)) || []) if (o[0] < b[2] && b[0] < o[2] && o[1] < b[3] && b[1] < o[3]) return true; return false; };
+  const hits = (b, g = grid) => { for (let i = Math.floor(b[0] / cell); i <= Math.floor(b[2] / cell); i++) for (let j = Math.floor(b[1] / cell); j <= Math.floor(b[3] / cell); j++) for (const o of g.get(key(i, j)) || []) if (o[0] < b[2] && b[0] < o[2] && o[1] < b[3] && b[1] < o[3]) return true; return false; };
   const lineCost = (b, g = lineGrid) => { let c = 0; for (let i = Math.floor(b[0] / lc); i <= Math.floor(b[2] / lc); i++) for (let j = Math.floor(b[1] / lc); j <= Math.floor(b[3] / lc); j++) if (g.has(key(i, j))) c++; return c; };
   // rasterize drawn lines into a fine grid (cost only): all of them, and the open ones
   for (const {pts, fut} of drawnRuns) for (let i = 0; i + 1 < pts.length; i++) {
@@ -484,43 +488,106 @@ function placeLabels() {
   // air kept around a placed name: a word space across, a third of a line above and below
   const gap = 3 / k, padX = fs * 0.6, padY = fs * 0.32, near = 190 / k, nearVariant = near * Math.max(0, Math.min(1, (4 - kf) / 3));
   const lm = fs * 0.12;          // a label just touching a line counts as on it
-  const placed = new Map();       // group lead -> [[x, y, name]] of its placed labels
-  cand.forEach((n, ci) => {
-    if (ci === nMajor) placePills(pills);
-    const s = n.shape, g = lead(n.v), name = nodeName(n.v);
-    if ((placed.get(g) || []).some(([x, y, nm]) => Math.hypot(x - s.x, y - s.y) < (nm === name ? near : nearVariant))) return;
-    const bx = s.box, ex = (bx[2] - bx[0]) / 2, ey = (bx[3] - bx[1]) / 2;
-    const dx = ex + gap, dy = ey + gap, dd = Math.min(ex, ey) * 0.72 + gap, f = fs * 0.9;
-    let best = null, bc = 1e9, bl = 0;
-    // a long name may also be set on two lines
-    for (const rows of wrapName(name)) {
+  const own = new Map();          // node -> the lines that run through it, stopping or not
+  for (const [id, lp] of cache) for (const v of lp.path) { if (!own.has(v)) own.set(v, new Set()); own.get(v).add(id.split('#')[0]); }
+  // how many open lines that don't run through station v the box b lies on, or has between it and the station (at x, y)
+  const openSegs = [];
+  for (const {pts, fut, id} of drawnRuns) if (!fut) for (let i = 0; i + 1 < pts.length; i++) openSegs.push([pts[i], pts[i + 1], id]);
+  const foreign = (b, v, x, y) => {
+    const mine = own.get(v) || new Set(), on = new Set(), b1 = [b[0] - 0.08, b[1] + fs * 0.1, b[2] + 0.08, b[3] - fs * 0.1];
+    const c = [x, y], to = [Math.max(b[0], Math.min(b[2], x)), Math.max(b[1], Math.min(b[3], y))];
+    const X0 = Math.min(x, b1[0]), Y0 = Math.min(y, b1[1]), X1 = Math.max(x, b1[2]), Y1 = Math.max(y, b1[3]);
+    for (const [p, q, id] of openSegs) {
+      if (Math.max(p[0], q[0]) < X0 || Math.min(p[0], q[0]) > X1 || Math.max(p[1], q[1]) < Y0 || Math.min(p[1], q[1]) > Y1 || on.has(id) || mine.has(id)) continue;
+      if (segHits(p, q, b1) || segsCross(p, q, c, to)) on.add(id);
+    }
+    return on.size;
+  };
+  // the places a station's name could take, cheapest first: [{c: cost, b: box, rows, on: line cells
+  // under it, over: foreign()}], clear of every marker and in view. far: the ones to fall back
+  // on, slid along its marker or further off. One that isn't right beside the marker (the
+  // first eight of either are) must have no other open station nearer than its own
+  const openSt = cand.filter(n => n.open), spotsOf = [new Map(), new Map()];
+  const off = (b, x, y) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+  const spots = (n, far) => {
+    if (spotsOf[far].has(n.v)) return spotsOf[far].get(n.v);
+    const s = n.shape, name = nodeName(n.v), bx = s.box, ex = (bx[2] - bx[0]) / 2, ey = (bx[3] - bx[1]) / 2;
+    const dx = ex + gap, dy = ey + gap, dd = Math.min(ex, ey) * 0.72 + gap, f = fs * 0.9, out = [];
+    meas.font = `${lines(n) > 1 ? 600 : 500} ${px}px Barlow, "Helvetica Neue", Arial, sans-serif`;     // as the .lbl is drawn
+    // a long name may also be set on two lines, a merged interchange's names one under the
+    // other or, zoomed out, its first name alone
+    const both = name.split(' · '), ways = wrapName(name);
+    if (both.length > 1) { ways.push(both); if (kf < 2.5) ways.push(...wrapName(both[0])); }
+    for (const rows of ways) {
+      const short = both.length > 1 && !rows.join(' ').includes(both[1]);
       const w = Math.max(...rows.map(r => meas.measureText(r).width)) / k, h = fs * 1.05 * rows.length;
-      const opts = [[s.x + dx, s.y - h / 2], [s.x - dx - w, s.y - h / 2], [s.x + dd, s.y - dd - h], [s.x + dd, s.y + dd],
+      const opts = [];
+      if (!far) opts.push([s.x + dx, s.y - h / 2], [s.x - dx - w, s.y - h / 2], [s.x + dd, s.y - dd - h], [s.x + dd, s.y + dd],
         [s.x - dd - w, s.y - dd - h], [s.x - dd - w, s.y + dd], [s.x - w / 2, s.y - dy - h], [s.x - w / 2, s.y + dy],
         // a little further off, still clearly its own
         [s.x + dx + f, s.y - h / 2], [s.x - dx - w - f, s.y - h / 2], [s.x - w / 2, s.y - dy - h - f * 0.6], [s.x - w / 2, s.y + dy + f * 0.6],
-        [s.x + dd + f * 0.7, s.y - dd - h - f * 0.7], [s.x + dd + f * 0.7, s.y + dd + f * 0.7], [s.x - dd - w - f * 0.7, s.y - dd - h - f * 0.7], [s.x - dd - w - f * 0.7, s.y + dd + f * 0.7]];
-      opts.forEach(([ox, oy], i) => {
-        const b = [ox, oy, ox + w, oy + h];
-        if (hits(b) || !inView(b)) return;
-        const lcost = lineCost([b[0] - lm, b[1] - lm, b[2] + lm, b[3] + lm]);
-        const c = lcost * 3 + i * 0.25 + (i >= 8 ? 2.5 : 0) + (rows.length > 1 ? 1.5 : 0);
-        if (c < bc) { bc = c; best = {b, rows, h}; bl = lcost; }
+        [s.x + dd + f * 0.7, s.y - dd - h - f * 0.7], [s.x + dd + f * 0.7, s.y + dd + f * 0.7], [s.x - dd - w - f * 0.7, s.y - dd - h - f * 0.7], [s.x - dd - w - f * 0.7, s.y + dd + f * 0.7]);
+      else for (const o of [0, f, f * 1.8]) {
+        for (const q of [0.2, 0.8]) opts.push([s.x + dx + o, s.y - h * q], [s.x - dx - w - o, s.y - h * q], [s.x - w * q, s.y - dy - h - o * 0.8], [s.x - w * q, s.y + dy + o * 0.8]);
+        if (o > f) opts.push([s.x + dx + o, s.y - h / 2], [s.x - dx - w - o, s.y - h / 2], [s.x - w / 2, s.y - dy - h - o * 0.8], [s.x - w / 2, s.y + dy + o * 0.8]);
+      }
+      opts.forEach(([x, y], i) => {
+        const b = [x, y, x + w, y + h];
+        if (!inView(b) || hits(b, base)) return;
+        if (i >= 8) { const d = off(b, s.x, s.y); if (openSt.some(m => m !== n && off(b, m.shape.x, m.shape.y) < d)) return; }
+        const on = lineCost([b[0] - lm, b[1] - lm, b[2] + lm, b[3] + lm]), over = on || far || i >= 8 ? foreign(b, n.v, s.x, s.y) : 0;
+        out.push({b, rows, on, over, c: over * 30 + on * 3 + i * 0.25 + (far ? 8 : i >= 8 ? 2.5 : 0) + (rows.length > 1 ? 1.5 : 0) + (short ? 12 : 0)});
       });
     }
-    if (!best) return;
-    const minor = lines(n) <= 1 && !n.st.term;
-    if (minor && bl > (kf < 2.5 ? 2 : 6)) return;      // zoomed well in, a name is worth crossing a line
-    const b = best.b;
-    addBox([b[0] - padX, b[1] - padY, b[2] + padX, b[3] + padY]);
-    if (!placed.has(g)) placed.set(g, []);
-    placed.get(g).push([s.x, s.y, name]);
-    const t = el('text', {class: 'lbl' + (n.open ? '' : ' fut') + (lines(n) > 1 ? ' x' : ''), x: b[0].toFixed(3),
-      y: (b[1] + fs * 1.05 * 0.8).toFixed(3), 'font-size': fs.toFixed(4), 'stroke-width': (2.6 / k).toFixed(4)}, G.lbl);
-    if (best.rows.length === 1) t.textContent = name;
-    else best.rows.forEach((r, i) => { const ts = el('tspan', {x: b[0].toFixed(3), dy: i ? (fs * 1.05).toFixed(4) : 0}, t); ts.textContent = r; });
-  });
-  if (nMajor >= cand.length) placePills(pills);
+    out.sort((a, b) => a.c - b.c);
+    spotsOf[far].set(n.v, out);
+    return out;
+  };
+  // the major stations' names in a few rounds, then the route pills and the minor stations' around the best
+  const base = grid, major = cand.slice(0, nMajor), first = new Set(), todo = [];
+  let best = null;
+  for (let round = 0; round < (kf < 2.5 ? 6 : 1); round++) {
+    grid = new Map([...base].map(([kk, bs]) => [kk, bs.slice()]));
+    const res = placeAll([...major.filter(n => first.has(n.v)), ...major.filter(n => !first.has(n.v))], new Map());
+    if (!best || res.cost < best.cost) best = {...res, grid};
+    const more = res.left.filter(n => !first.has(n.v));
+    if (!more.length) break;
+    for (const n of more) first.add(n.v);
+  }
+  grid = best.grid;
+  placePills(pills, todo);
+  for (const f of [...best.todo, ...todo, ...placeAll(cand.slice(nMajor), best.placed).todo]) f();
+
+  // names placed greedily in this order, next to those in placed (group lead -> [[x, y, name]]).
+  // left: the stations left without one; cost: theirs, one more than its lines for each
+  function placeAll(order, placed) {
+    const todo = [], left = [];
+    let cost = 0;
+    for (const n of order) {
+      const s = n.shape, g = lead(n.v), name = nodeName(n.v);
+      if ((placed.get(g) || []).some(([x, y, nm]) => Math.hypot(x - s.x, y - s.y) < (nm === name ? near : nearVariant))) continue;
+      let best = spots(n, 0).find(o => !hits(o.b));
+      if (!best || best.on || best.over) { const o = spots(n, 1).find(o => !hits(o.b)); if (o && (!best || o.c < best.c)) best = o; }
+      const minor = lines(n) <= 1 && !n.st.term;
+      // zoomed well in, a name is worth crossing a line
+      if (!best || (minor && best.on > (kf < 2.5 ? 2 : 6)) || (best.over && kf < 2.5)) {
+        cost += 1 + lines(n);
+        left.push(n);
+        continue;
+      }
+      const b = best.b;
+      addBox([b[0] - padX, b[1] - padY, b[2] + padX, b[3] + padY]);
+      if (!placed.has(g)) placed.set(g, []);
+      placed.get(g).push([s.x, s.y, name]);
+      todo.push(() => {
+        const t = el('text', {class: 'lbl' + (n.open ? '' : ' fut') + (lines(n) > 1 ? ' x' : ''), 'data-v': n.v, x: b[0].toFixed(3),
+          y: (b[1] + fs * 1.05 * 0.8).toFixed(3), 'font-size': fs.toFixed(4), 'stroke-width': (2.6 / k).toFixed(4)}, G.lbl);
+        if (best.rows.length === 1) t.textContent = best.rows[0];
+        else best.rows.forEach((r, i) => { const ts = el('tspan', {x: b[0].toFixed(3), dy: i ? (fs * 1.05).toFixed(4) : 0}, t); ts.textContent = r; });
+      });
+    }
+    return {todo, left, cost, placed};
+  }
 
   // ---- route pills: candidates per open BRT route end, placed greedily where clear
   function routePills(k, fs) {
@@ -544,7 +611,7 @@ function placeLabels() {
     meas.font = `500 ${px}px Barlow, "Helvetica Neue", Arial, sans-serif`;
     return out;
   }
-  function placePills(list) {
+  function placePills(list, todo) {
     const done = new Set();
     for (const p of list) {
       if (done.has(p.id + (p.ux > 0) + (p.uy > 0) + p.x)) continue;
@@ -560,15 +627,33 @@ function placeLabels() {
         const b = [cx - p.w / 2, cy - p.h / 2, cx + p.w / 2, cy + p.h / 2];
         if (!inView(b) || hits(b) || lineCost(b) > 1) continue;
         addBox([b[0] - gap, b[1] - gap, b[2] + gap, b[3] + gap]);
-        const g = el('g', {class: 'pill', 'data-l': p.id}, G.lbl), col = colorOf(p.ln);
-        el('rect', {x: b[0], y: b[1], width: p.w, height: p.h, rx: p.h / 2, fill: col, 'stroke-width': (1.2 / k).toFixed(4)}, g);
-        const t = el('text', {x: cx, y: cy + p.pf * 0.36, 'font-size': p.pf.toFixed(4), fill: inkOn(col)}, g);
-        t.textContent = p.txt;
+        todo.push(() => {
+          const g = el('g', {class: 'pill', 'data-l': p.id}, G.lbl), col = colorOf(p.ln);
+          el('rect', {x: b[0], y: b[1], width: p.w, height: p.h, rx: p.h / 2, fill: col, 'stroke-width': (1.2 / k).toFixed(4)}, g);
+          const t = el('text', {x: cx, y: cy + p.pf * 0.36, 'font-size': p.pf.toFixed(4), fill: inkOn(col)}, g);
+          t.textContent = p.txt;
+        });
         done.add(p.id + (p.ux > 0) + (p.uy > 0) + p.x);
         break;
       }
     }
   }
+}
+// does the segment p-q touch the box [x0, y0, x1, y1]?
+function segHits(p, q, b) {
+  let t0 = 0, t1 = 1;
+  for (const i of [0, 1]) {
+    const d = q[i] - p[i];
+    if (Math.abs(d) < 1e-9) { if (p[i] < b[i] || p[i] > b[i + 2]) return false; continue; }
+    const u = (b[i] - p[i]) / d, w = (b[i + 2] - p[i]) / d;
+    t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w));
+  }
+  return t0 <= t1;
+}
+// do the segments p-q and a-b cross?
+function segsCross(p, q, a, b) {
+  const side = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]);
+  return side(p, q, a) * side(p, q, b) < 0 && side(a, b, p) * side(a, b, q) < 0;
 }
 // a station name as one row, and (over WRAP characters) as two rows broken at the slash or
 // space nearest its middle ("Southwestern Medical / District/Parkland")
@@ -579,7 +664,7 @@ function wrapName(name) {
   let best = -1, bd = 1e9;
   for (let i = 1; i < name.length - 1; i++) {
     const c = name[i];
-    if (c !== ' ' && c !== '/') continue;
+    if ((c !== ' ' && c !== '/') || name[i + 1] === '-') continue;
     const d = Math.abs(i - name.length / 2) - (c === '/' ? 2 : 0);
     if (d < bd) { bd = d; best = i; }
   }
