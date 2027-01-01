@@ -1,0 +1,2 @@
+# only for tools/make_poster.py (the PDF poster)
+reportlab>=4

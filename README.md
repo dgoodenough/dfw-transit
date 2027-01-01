@@ -228,12 +228,13 @@ network/    the plan: 6 source-of-truth tables + CHANGELOG       ← edit here
 scenarios/  alternative plans (v1_baseline, right_sized)
 config.json every model assumption
 dfwt/       the Python model, CLI, map template
-data/       census/LODES zones and OSM extracts (inputs)
+data/       census/LODES zones and OSM extracts (inputs); fonts/ for the poster
 results/    per-scenario CSV outputs (generated); best_case/ holds the best case, rebuilt by tools/build_best_case.py (~35 min) after a build
 reports/    RESULTS + VALIDATION (generated), panel review, design standards, known issues
 docs/       the story (index.html), the interactive map (map.html) and its data layers (layers/), generated; published on GitHub Pages
 index.html  redirect so the Pages site root opens docs/
 tools/      migrate_v1.py and apply_v2_changes.py (how v2 was derived), fetch_waterways.py
+            make_poster.py (docs/dfw-rail-poster.pdf, every rail station named; pip install -r requirements-poster.txt)
 tests/      unit tests
 archive/v1/ the complete v1 project, frozen (PowerShell/C# pipeline, tables, maps, notes)
 ```
@@ -245,6 +246,7 @@ archive/v1/ the complete v1 project, frozen (PowerShell/C# pipeline, tables, map
 - **OpenStreetMap:** rail lines, stops, rivers, yards and place names; the
   waterways layer comes from OpenStreetMap via Overture Maps.
   © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+- **Barlow** (the poster's font): © The Barlow Project Authors, [SIL Open Font License](data/fonts/OFL.txt).
 - **Map tiles:** Esri World Gray Canvas (© Esri, HERE, Garmin, OpenStreetMap contributors) and OpenStreetMap standard tiles; no API key needed.
 
 Large raw geodata and copyrighted design-standard PDFs (TCRP, ITDP, TxDOT, FRA)

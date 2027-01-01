@@ -295,6 +295,38 @@ class SchematicLayoutTests(unittest.TestCase):
             self.assertIn(n, names)
         self.assertTrue(self.lay.water["rivers"] and self.lay.water["lakes"])
 
+    def test_rivers_are_whole_and_join_up(self):
+        # each river is one continuous course; the forks end on the river they flow into
+        rivers = {r["name"]: r["pts"] for r in self.lay.water["rivers"]}
+        self.assertEqual(len(rivers), len(self.lay.water["rivers"]), "a river in pieces")
+        trunk = rivers["West Fork Trinity River"]          # and the Trinity, which it becomes
+        for fork in ("Elm Fork Trinity River", "East Fork Trinity River", "Clear Fork Trinity River"):
+            d = min(schematic._seg_dist(rivers[fork][-1], p, q)[0] for p, q in zip(trunk, trunk[1:]))
+            self.assertLess(d, 0.3, f"{fork} ends short of the Trinity")
+
+    def test_lakes_clear_the_stations_and_each_other(self):
+        lakes = self.lay.water["lakes"]
+        for k, lk in enumerate(lakes):
+            d = np.linalg.norm(self.lay.X[:, None] - lk["pts"][None], axis=2).min()
+            self.assertGreater(d, 0.3, lk["name"])
+            for other in lakes[:k]:
+                self.assertGreater(np.linalg.norm(other["pts"][:, None] - lk["pts"][None], axis=2).min(), 0.5, f"{lk['name']} / {other['name']}")
+
+    def test_lines_sharing_a_corridor_keep_their_sides(self):
+        # the Red and Blue Lines run side by side from 8th & Corinth to Mockingbird, and the
+        # Red and Orange on to Parker Road: neither pair may swap sides on the way
+        k = self.lay.default
+        for one, two in (("E14", "E15"), ("E14", "E12")):
+            path, sides = self.lay.paths[(k, one)][0], []
+            for a, b in zip(path, path[1:]):
+                ed = self.lay.edges[self.lay.eidx[(min(a, b), max(a, b))]]
+                other = self.lay.paths[(k, two)][0]
+                if any({a, b} == {u, w} for u, w in zip(other, other[1:])):
+                    o = ed["lines"] if ed["a"] == a else ed["lines"][::-1]
+                    sides.append(o.index(one) < o.index(two))
+            self.assertGreater(len(sides), 5)
+            self.assertEqual(len(set(sides)), 1, f"{one} and {two} swap sides")
+
 
 def _toy(nodes, edges, paths, geo=None):
     """A Layout by hand: nodes [(x, y)] (also the geography unless geo is given), edges
@@ -317,6 +349,32 @@ def _toy(nodes, edges, paths, geo=None):
 
 class SchematicRuleTests(unittest.TestCase):
     """The straightness rules on small made-up networks."""
+
+    def test_line_order_does_not_depend_on_how_stations_are_numbered(self):
+        # two lines side by side through stations numbered out of order: an edge's own order runs
+        # from its lower number to its higher, so the stored lists must turn with it
+        xy = [(0, 0), (3, 0), (1, 0), (4, 0), (2, 0), (5, 1), (5, -1), (-1, 1), (-1, -1)]
+        run = [0, 2, 4, 1, 3]
+        lay = _toy(xy, [(a, b) for a, b in zip(run, run[1:])] + [(3, 5), (3, 6), (7, 0), (8, 0)],
+                   {"A": [7] + run + [5], "B": [8] + run + [6]})
+        lay.modes = {"A": "metro", "B": "metro"}
+        X = np.array([(n["x"], n["y"]) for n in lay.nodes])
+        schematic._order_lines(lay, X, schematic._chains(lay)[2])
+        along = [lay.edges[lay.eidx[(min(a, b), max(a, b))]]["lines"][::1 if a < b else -1] for a, b in zip(run, run[1:])]
+        self.assertEqual(len({tuple(o) for o in along}), 1, along)
+
+    def test_a_river_crosses_what_the_real_one_crosses(self):
+        # a meander over one track and back is not a crossing; the track it really crosses is
+        from dfwt import waterways
+        G = np.array([(0, 0), (10, 0), (0, 10), (10, 10)], float)
+        edges = [{"a": 0, "b": 1, "lines": ["A"]}, {"a": 2, "b": 3, "lines": ["B"]}]
+        geo = np.array([(2, 2), (3, -0.5), (4, 2), (5, 8), (6, 14)], float)
+        self.assertEqual([e for _, e, _ in waterways._word(geo, G, edges, {0, 1})], [1])
+        field = waterways._Field(G, edges, [G[[0, 1]], G[[2, 3]]], {0, 1})
+        out = waterways._rivers(G, field, edges, waterways._stems([("R", "river", 0, [geo])], [geo]), {})
+        pts = out[0]["pts"]
+        hit = [e for p, q in zip(pts, pts[1:]) for _, e, _ in waterways._crossings(p, q, G[[0, 2]], G[[1, 3]])]
+        self.assertEqual(hit, [1])
 
     def test_turn_dp_irons_out_a_wiggle_but_keeps_a_real_turn(self):
         # each edge leans a little off east, alternately north and south: one straight run
