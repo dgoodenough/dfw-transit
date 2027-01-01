@@ -161,7 +161,8 @@ STRAIGHT_FEW = 3      # kinks put off in phase 3 are tried this many at a time
 W_REP = 12.0
 W_HOLD = 24.0         # a held edge (_folded) is kept running its real way this hard,
 HOLD_LEN = 0.6        # over at least this fraction of its target length
-N_TOUCH = 40          # at most this many spots of the finished drawing are touched up (_touch_up), each tried
+N_TOUCH = 40, 15      # at most this many spots of the finished drawing are touched up (_touch_up; then of those
+                      # left, keeping lines that leave a station apart), each tried
 TOUCH = ((2.5, False, 0.1), (2.5, True, 0.1), (4.0, False, 0.1), (4.0, True, 0.1),
          (7.0, False, 1.0), (7.0, True, 1.0), (7.0, False, 0.1), (7.0, True, 0.1))
                       # these ways: (reach in layout units, raw geography, how much its trunks insist on running straight)
@@ -1779,7 +1780,8 @@ def _place(lay, G, A, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, ax
            hold=None, spot=None):
     """Steps 3-5 for one variant. spot (_touch_up): start from the finished drawing `lay` and lay
     out only the stations around one spot again, everything else keeping its directions (None
-    if that can't be drawn)."""
+    if that can't be drawn): (its stations, a way of TOUCH, whether it never straightens one line
+    onto another that leaves the same station)."""
     n = len(lay.nodes)
     if spot is None:
         lay.w_xfer = (W_XFER_S * xfer, W_XFER * xfer)
@@ -1877,6 +1879,17 @@ def _place(lay, G, A, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, ax
 
     def going(f, v):    # straight edge f's direction, leaving node v
         return dirs[f] if lay.edges[f]["a"] == v else (dirs[f] + 4) % 8
+
+    def leaves(e, v):     # the way edge e is drawn leaving node v
+        if e in dirs:
+            return going(e, v)
+        return bent[e][0] if lay.edges[e]["a"] == v else (bent[e][1] + 4) % 8
+
+    def doubles(e, d):    # would e, made straight in direction d, cover another edge at a station it now leaves clear?
+        for v, g in ((lay.edges[e]["a"], d), (lay.edges[e]["b"], (d + 4) % 8)):
+            if leaves(e, v) != g and any(f != e and leaves(f, v) == g for f in inc[v]):
+                return True
+        return False
 
     def restore(e, was):
         dirs.pop(e, None)
@@ -1976,6 +1989,8 @@ def _place(lay, G, A, log=None, w_anc=W_ANC, hop_km=AXIS_HOP_KM, unique=True, ax
     failed, later = set(), set()
     for it in range(n_straighten):
         allc = {e: c for e, c in candidates().items() if e not in failed and e not in lay.firm and e in free}
+        if spot is not None and spot[4]:
+            allc = {e: c for e, c in allc.items() if not doubles(e, c[1])}
         cand = {e: c for e, c in allc.items() if e not in later}
         few = not cand
         cand = cand or allc
@@ -2184,28 +2199,32 @@ def _touch_up(lay, args, log=None):
     """Mend the finished drawing one bad spot (_spots) at a time: the stations around it are laid
     out again from the geography (_retouch) in a few ways (TOUCH), the rest of the drawing
     keeping its directions and making room, and the best is kept if quality() improves. So the
-    odd kink that the whole layout ends up with goes without the rest being redrawn."""
+    odd kink that the whole layout ends up with goes without the rest being redrawn. What is
+    left is tried once more without straightening any line onto another that leaves the same
+    station (FW Green was drawn over the TRE that way): a second pass, because as a rule for
+    every touch-up it led to worse drawings."""
     q = quality(lay)["score"]
-    tried, n = collections.defaultdict(set), 0
     with _Runner() as run:
-        while n < N_TOUCH:
-            # each spot is tried again (after the others) once what is around it has changed
-            X = np.array([[nd["x"], nd["y"]] for nd in lay.nodes])
-            spots = [(s, _surroundings(lay, X, s[1])) for s in _spots(lay)]
-            new = [(len(tried[s]), k) for k, (s, sig) in enumerate(spots) if sig not in tried[s]]
-            if not new:
-                break
-            spot, sig = spots[min(new)[1]]
-            tried[spot].add(sig)
-            n += 1
-            outs = run([(lay, *args, dict(spot=(spot[1], *way))) for way in TOUCH])
-            qs = [math.inf if o is None else quality(o)["score"] for o in outs]
-            k = int(np.argmin(qs))
-            if log:
-                log(f"touch-up: {spot[0]} at {', '.join(lay.nodes[v]['name'] for v in spot[1])}: {q} -> {qs[k]} {TOUCH[k]}"
-                    f"{'' if qs[k] < q - 1e-9 else ' (left)'}")
-            if qs[k] < q - 1e-9:
-                lay, q = outs[k], qs[k]
+        for clear, most in enumerate(N_TOUCH):
+            tried, n = collections.defaultdict(set), 0
+            while n < most:
+                # each spot is tried again (after the others) once what is around it has changed
+                X = np.array([[nd["x"], nd["y"]] for nd in lay.nodes])
+                spots = [(s, _surroundings(lay, X, s[1])) for s in _spots(lay)]
+                new = [(len(tried[s]), k) for k, (s, sig) in enumerate(spots) if sig not in tried[s]]
+                if not new:
+                    break
+                spot, sig = spots[min(new)[1]]
+                tried[spot].add(sig)
+                n += 1
+                outs = run([(lay, *args, dict(spot=(spot[1], *way, bool(clear)))) for way in TOUCH])
+                qs = [math.inf if o is None else quality(o)["score"] for o in outs]
+                k = int(np.argmin(qs))
+                if log:
+                    log(f"touch-up {clear + 1}: {spot[0]} at {', '.join(lay.nodes[v]['name'] for v in spot[1])}: {q} -> {qs[k]} {TOUCH[k]}"
+                        f"{'' if qs[k] < q - 1e-9 else ' (left)'}")
+                if qs[k] < q - 1e-9:
+                    lay, q = outs[k], qs[k]
     return lay
 
 

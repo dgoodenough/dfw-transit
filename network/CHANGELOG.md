@@ -646,3 +646,12 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
   drawn on a track they aren't on, or tracks drawn over each other. It does now, and the finished drawing is mended one bad
   spot at a time (`_touch_up` in `dfwt/schematic.py`), leaving the rest as it was. All three versions are redrawn.
 - Lines, stations and figures don't change.
+
+
+## v2.17.3 — Diagram: FW Green and the TRE apart (Woodhaven)
+
+- **Woodhaven and Riverside / Race St** are no longer drawn on the TRE. East of Airport / Beach, FW Green covered the TRE,
+  which then seemed to start at Woodhaven (really 3 km from it). FW Green now runs straight on and the TRE turns east north of it.
+- **The cause.** Mending a spot took the bend out of the TRE there without checking that FW Green already left the station that
+  way. A second pass over the spots the first one leaves (`_touch_up` in `dfwt/schematic.py`) no longer does that.
+- Lines, stations and figures don't change.
