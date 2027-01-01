@@ -29,7 +29,7 @@ grow out of a small first phase, and think "oh, there's actually a path to this.
 A source-of-truth set of network tables, a model that scores any plan against
 real population and jobs data, a [scrolling story](https://dgoodenough.github.io/dfw-transit/)
 ([source](docs/index.html)) on why the plan is feasible, and an [interactive map](https://dgoodenough.github.io/dfw-transit/map.html)
-([source](docs/map.html)) with a
+([source](docs/map.html); [poster of every rail station](docs/dfw-rail-poster.pdf)) with a
 **time slider**, a **plan switcher** (v2 vs. the original v1) and a door-to-door
 **trip planner**. Drag the slider and the network builds itself out year by year,
 with the plan's numbers alongside: commutes where transit beats driving, jobs
