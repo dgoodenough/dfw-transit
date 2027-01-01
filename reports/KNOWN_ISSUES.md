@@ -15,6 +15,10 @@ when is in `network/CHANGELOG.md`. Last reviewed after the December 2026 review 
   2026-11-02, revised with NCTCOG inputs): +4-13% daily trips by 2050-2100 (2 million plan
   +4%, budget plan +13% in 2100), with the largest relative gains at the airport, the Arlington
   stadiums, Fair Park and the Stockyards.
+- **High-speed rail isn't in the published numbers.** Texas Transit's stations at Dallas, Fort
+  Worth and Denton are trip generators in the same prototype (`ridership.nonwork.intercity`; see
+  FINDINGS, 2027-01-01): about +0.5-0.7% daily trips, but 12-20% more boardings at Union Station
+  and 4-6% more riders on the Red Line's busiest section.
 - **County-led growth uses assumed weights**, not NCTCOG's county forecasts (Dallas 0.5,
   Tarrant 1.0, Collin/Denton 1.8, other counties 2.0; `growth.alt.county_weights`).
 - **Mobility 2050's $57.9B** for rail and bus very likely includes running today's systems;

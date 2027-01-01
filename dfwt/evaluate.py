@@ -153,7 +153,8 @@ def _with_nonwork(ctx, net, year, g, z, res, want_loads):
     """run_year with the non-commute trips modelled on their own (config ridership.nonwork):
     daily trips = transit commuters x round_trip (the work trips) + non-commute transit trips
     from their own trip table, off-peak network (headways x offpeak_headway_factor) and
-    constant. Rail boardings, feeder legs and boardings by mode add the two; hop loads and
+    constant, the local legs of high-speed rail passengers included (demand.intercity_inputs;
+    `intercity_trips` of them by transit). Rail boardings, feeder legs and boardings by mode add the two; hop loads and
     station boardings stay in commuter-equivalents (non-commute riders x work share / round
     trip), so the lines table's daily-rider conversion still holds."""
     rc = ctx.cfg["ridership"]
@@ -164,6 +165,13 @@ def _with_nonwork(ctx, net, year, g, z, res, want_loads):
     go = YearGraph(net, year, headway_factor=hf)
     go.skim()
     rn = demand.evaluate(zo, od_n, net, go, demand.nonwork_cfg(ctx.cfg), want_loads=want_loads, reach=False)
+    hs = demand.intercity_inputs(zo, ctx.cfg)
+    res["intercity_trips"] = 0.0
+    if hs:   # high-speed rail passengers' local legs: the same network and constant, their own zones
+        ri = demand.evaluate(hs[0], hs[1], net, go, hs[0].cfg, want_loads=want_loads, reach=False)
+        res["intercity_trips"] = ri["transit_commuters"]
+        for k in ("transit_commuters", "feeder_legs", "rid_from", "rid_to") + (("flows",) if want_loads else ()):
+            rn[k] = rn[k] + ri[k]
     work, other = res["transit_commuters"] * rt, rn["transit_commuters"]
     res["work_trips"], res["nonwork_trips"] = work, other
     res["daily_trips"] = work + other

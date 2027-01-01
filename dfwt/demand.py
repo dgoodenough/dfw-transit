@@ -339,6 +339,49 @@ def nonwork_zones(zones, cfg):
     return z
 
 
+def station_trips(st, year):
+    """Daily passengers getting on and off at an intercity station in `year`: a straight line
+    between the years of its {year: passengers} table, none before the first."""
+    pts = sorted((int(k), v) for k, v in st["daily_trips"].items() if not str(k).startswith("_"))
+    return float(np.interp(year, [y for y, _ in pts], [v for _, v in pts], left=0.0))
+
+
+def intercity_inputs(zo, cfg):
+    """(zones, daily trips by zone pair) for the local legs of high-speed rail passengers (config
+    ridership.nonwork.intercity), or None when no station is open. `zo` are the year's
+    nonwork_zones. Each passenger makes one local trip: residents from home to the station (by
+    population x exp(-beta x drive)), and the visitor_share from the station to where the jobs and
+    hotels are (by jobs). Each area uses its nearest open station, as in Texas Transit. They get their own pass because their zones differ: each station's
+    nearest zone is moved onto it, parking there costs its parking_usd, and whoever starts at
+    the station has no car. Everyone else's trips keep the zones as they are."""
+    ic = cfg["ridership"]["nonwork"].get("intercity") or {}
+    year = getattr(zo, "year", None) or cfg["existing_year"]
+    sts = [(s, station_trips(s, year)) for s in ic.get("stations") or []] if ic.get("enabled") else []
+    sts = [(s, t) for s, t in sts if t > 0]
+    if not sts:
+        return None
+    z = copy.copy(zo)
+    z.cfg = copy.deepcopy(zo.cfg)
+    z._park_cache = {}
+    z.x, z.y = zo.x.copy(), zo.y.copy()
+    z.carless_floor = np.zeros(zo.n)
+    od = np.zeros((zo.n, zo.n), dtype=np.float32)
+    base, pj, away = getattr(zo, "base", zo), geo.Projector(), ic["visitor_share"]
+    at = [int(generator_zones(base, s)[0][0]) for s, _ in sts]
+    dist = zo.dist_rows(0, zo.n)[:, at]
+    nearest = dist.argmin(axis=1)
+    for k, ((s, trips), i) in enumerate(zip(sts, at)):
+        z.x[i], z.y[i] = pj.xy(s["lat"], s["lon"])
+        z.carless_floor[i] = 1.0
+        z.cfg["ridership"]["paid_parking"]["station: " + s["name"]] = {
+            "lat": s["lat"], "lon": s["lon"], "fixed": True, "radius_km": 0.05, "usd_per_day": s["parking_usd"]}
+        near = np.exp(-ic["beta_per_min"] * zo.drive_min(dist[:, k])) * (nearest == k)
+        home, work = zo.pop * near, zo.jobs * near
+        od[:, i] += (trips * (1 - away) * home / home.sum()).astype(np.float32)
+        od[i, :] += (trips * away * work / work.sum()).astype(np.float32)
+    return z, od
+
+
 # Access modes. Walk and park & ride are the base model; feeder bus, micromobility
 # and kiss-and-ride are levers (config.access.feeder / micromobility / kiss_ride),
 # all off by default.

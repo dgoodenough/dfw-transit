@@ -896,7 +896,72 @@
           "beta_per_min": 0.05,
           "note": "enrollment ~4.5k"
         }
-      ]
+      ],
+      "intercity": {
+        "_doc": "High-speed rail stations as trip generators (demand.intercity_inputs; only with nonwork enabled): the local legs of the passengers of Texas Transit's high-speed lines (github.com/dgoodenough/texas-transit, a hypothetical statewide plan; not part of this plan's capital or operating cost). daily_trips: passengers getting on and off a day, {year: trips}, a straight line between years, none before the first; not scaled by this model's growth, because Texas Transit's own county growth is already in them (fewer people here than this plan's mid path: 11.0M against 12.6M in 2050, 14.0M against 16.4M in 2100). visitor_share of them are visitors, who go from the station to jobs and hotels without a car; the rest are residents coming from home, who can park & ride or pay parking_usd to park at the station.",
+        "_sources": {
+          "daily_trips": "Texas Transit at abdcdf6, its best-ratio-first schedule with the central rail constant (texas/intercity.py, docs/data/intercity.json), rounded to hundreds. Opening years: Texas Central (Houston) 2033, I-35 to Austin 2042 and San Antonio 2047, Fort Worth - Dallas 2058, Shreveport 2067, Abilene 2071, El Paso 2079, Amarillo 2084, Denton - Oklahoma City 2091. At the top of its calibrated range (the Northeast Corridor's constant) about 2.4 times as many",
+          "visitor_share": "assumption: about as many trips are made by the other city's residents as by this region's",
+          "beta_per_min": "assumption: DFW Airport's",
+          "parking_usd": "assumption: DFW Airport's downtown, half that in Denton"
+        },
+        "enabled": true,
+        "visitor_share": 0.5,
+        "beta_per_min": 0.02,
+        "stations": [
+          {
+            "name": "Dallas",
+            "lat": 32.7728,
+            "lon": -96.808,
+            "parking_usd": 20,
+            "daily_trips": {
+              "2033": 19100,
+              "2041": 22600,
+              "2042": 37900,
+              "2046": 39400,
+              "2047": 43400,
+              "2057": 47700,
+              "2058": 39200,
+              "2066": 41200,
+              "2067": 45800,
+              "2070": 46600,
+              "2071": 48500,
+              "2090": 58400,
+              "2091": 56100,
+              "2100": 58500
+            },
+            "note": "beside Union Station, 300 m on foot"
+          },
+          {
+            "name": "Fort Worth",
+            "lat": 32.749,
+            "lon": -97.327,
+            "parking_usd": 20,
+            "daily_trips": {
+              "2058": 12800,
+              "2066": 13500,
+              "2067": 17000,
+              "2070": 17300,
+              "2071": 16100,
+              "2090": 20400,
+              "2091": 23000,
+              "2100": 24000
+            },
+            "note": "at Fort Worth Central"
+          },
+          {
+            "name": "Denton",
+            "lat": 33.2139,
+            "lon": -97.1262,
+            "parking_usd": 10,
+            "daily_trips": {
+              "2091": 9900,
+              "2100": 10400
+            },
+            "note": "at the Downtown Denton Transit Center"
+          }
+        ]
+      }
     }
   },
   "default_scenario": "two_million",

@@ -2,6 +2,38 @@
 
 Analyses run outside the build, kept for reference. Not shown on the map or the story page.
 
+## High-speed rail stations as trip generators (2027-01-01; part of the non-commute mode, off by default)
+
+**Question:** would Texas Transit's high-speed lines (a hypothetical statewide plan,
+github.com/dgoodenough/texas-transit) change this plan's ridership?
+
+**Method** (`config.json` -> `ridership.nonwork.intercity`, `demand.intercity_inputs`): its daily
+passengers at the Dallas (beside Union Station), Fort Worth (Fort Worth Central) and Denton
+stations, by year from each line's opening, each make one local trip. Half are residents coming
+from home, who can park & ride or pay to park at the station; half are visitors without a car going to
+jobs and hotels. Everyone uses the nearest open station. They run through the non-commute mode
+choice in a pass of their own, so nobody else's trips, parking or zones change.
+
+**2 million plan, with the non-commute mode on:**
+
+| | 2050 | 2100 |
+|---|---|---|
+| High-speed passengers a day | 44,690 | 92,900 |
+| By transit to or from the station | 4,610 (10%) | 14,628 (16%) |
+| Daily transit trips | 921,020 -> 925,630 (+0.5%) | 2,047,851 -> 2,062,479 (+0.7%) |
+| Union Station boardings (commuter-equivalent) | 27,686 -> 30,973 (+12%) | 34,149 -> 41,061 (+20%) |
+| Red Line, busiest section | +4% | +6% |
+
+**Read:** too small to change the plan's ridership or its build order; worth knowing for the size
+of Union Station. At the top of Texas Transit's calibrated range there are about 2.4 times as
+many passengers.
+
+**Caveats:** the half-and-half split, the parking prices and the distance decay are assumptions.
+Fort Worth - Dallas riders on the high-speed line aren't counted (Texas Transit leaves out trips
+under 80 km), nor is any effect of the lines on where people live and work. Texas Transit has
+fewer people in these counties (11.0M in 2050 and 14.0M in 2100, against 12.6M and 16.4M here),
+a far bigger difference between the two plans than the trains make.
+
 ## Non-commute trips modelled on their own (2026-11-02, revised 2026-11-03 with NCTCOG inputs; off by default)
 
 **Question:** the model scales commutes to all trips (x 1.9 round trip / 0.5 work share), so

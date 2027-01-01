@@ -117,6 +117,47 @@ class NonworkTripTests(unittest.TestCase):
         self.assertAlmostEqual(float(zo.x[i]), float(x), places=6)
         self.assertNotAlmostEqual(float(z.x[i]), float(x), places=3)
 
+    def test_high_speed_rail_stations_open_on_schedule(self):
+        cfg = config.load()
+        st = {s["name"]: s for s in cfg["ridership"]["nonwork"]["intercity"]["stations"]}
+        self.assertEqual(demand.station_trips(st["Dallas"], 2032), 0.0)
+        self.assertEqual(demand.station_trips(st["Dallas"], 2033), 19100)
+        self.assertAlmostEqual(demand.station_trips(st["Dallas"], 2037), (19100 + 22600) / 2)
+        self.assertEqual(demand.station_trips(st["Fort Worth"], 2057), 0.0)
+        self.assertEqual(demand.station_trips(st["Denton"], 2090), 0.0)
+        z = demand.nonwork_zones(demand.Zones(cfg), cfg)
+        self.assertIsNone(demand.intercity_inputs(z, cfg))   # today: none open
+        z.year = 2100
+        cfg["ridership"]["nonwork"]["intercity"]["enabled"] = False
+        self.assertIsNone(demand.intercity_inputs(z, cfg))
+
+    def test_high_speed_rail_trips_have_their_own_zones(self):
+        cfg = config.load(scenario="two_million")
+        ic = cfg["ridership"]["nonwork"]["intercity"]
+        zo = demand.nonwork_zones(demand.Zones(cfg), cfg)
+        zo.year, zo.tod_key = 2100, "test-2100"
+        x0, n_park = zo.x.copy(), len(zo.cfg["ridership"]["paid_parking"])
+        z, od = demand.intercity_inputs(zo, cfg)
+        total = sum(demand.station_trips(s, 2100) for s in ic["stations"])
+        self.assertAlmostEqual(float(od.sum(dtype=float)) / total, 1.0, places=4)
+        carless = demand.no_car_share(z, z.cfg)
+        for s in ic["stations"]:
+            i = demand.generator_zones(zo, s)[0][0]
+            x, _ = geo.Projector().xy(s["lat"], s["lon"])
+            self.assertAlmostEqual(float(z.x[i]), float(x), places=6)
+            self.assertEqual(float(carless[i]), 1.0)                          # visitors have no car
+            self.assertGreaterEqual(float(z.parking_usd()[0][i]), s["parking_usd"])
+            trips = demand.station_trips(s, 2100)
+            self.assertAlmostEqual(float(od[i].sum(dtype=float)) / (trips * ic["visitor_share"]), 1.0, places=2)
+        # each area uses its nearest station: nobody rides past Dallas's to Fort Worth's
+        at = [demand.generator_zones(zo, s)[0][0] for s in ic["stations"]]
+        other = np.setdiff1d(np.arange(z.n), at)
+        self.assertTrue(np.all((od[np.ix_(other, at)] > 0).sum(axis=1) <= 1))
+        # everyone else's zones, parking and cars are untouched
+        np.testing.assert_array_equal(zo.x, x0)
+        self.assertEqual(len(zo.cfg["ridership"]["paid_parking"]), n_park)
+        self.assertNotIn("carless_floor", zo.__dict__)
+
 
 class NonworkCalibrationTests(unittest.TestCase):
     def test_today_keeps_its_total_and_work_share(self):
