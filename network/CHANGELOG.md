@@ -687,3 +687,4 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
   side with no other station beside it: about 5% more names fit, none on another line.
 - The poster's enlarged panels follow their stations instead of fixed coordinates, and the map is scaled to fit the page. Fewer names
   are reached across another line (7 on the main map, were 14).
+- The map page links the poster, under the page's title.

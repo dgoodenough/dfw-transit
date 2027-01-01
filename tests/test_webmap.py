@@ -42,6 +42,18 @@ class StationGradeTests(unittest.TestCase):
         self.assertTrue(seen_tunnel)
 
 
+class PosterLinkTests(unittest.TestCase):
+    def test_dfws_pages_link_the_poster_and_other_regions_do_not(self):
+        pdf = "dfw-rail-poster.pdf"
+        self.assertTrue(os.path.exists(config.path("docs", pdf)))
+        for page in ("map.html", "map-best.html"):
+            with open(config.path("docs", page), encoding="utf-8") as f:
+                self.assertEqual(f.read().count(f'href="{pdf}"'), 1, page)
+        site = {"title": "Elsewhere Transit", "short": "Elsewhere", "sub": "", "center": (30.0, -95.0), "geo_box": (-96, 29, -94, 31)}
+        with open(TEMPLATE, encoding="utf-8") as f:
+            self.assertNotIn(pdf, webmap._site_text(f.read(), site))
+
+
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
 class PageDriveTests(unittest.TestCase):
     def run_drive(self, export, km):

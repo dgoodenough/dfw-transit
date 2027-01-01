@@ -120,6 +120,7 @@ DFW_TEXT = {
     "h1": "<h1>DFW Transit</h1>",
     "sub": "A phased plan for Dallas–Fort Worth. Drag the year, switch plans, plan a trip from any address. Speculative, not an official plan.",
     "story": '<a class="sub" href="index.html" style="display:inline-block;margin-top:2px">&larr; Why this plan: the story</a>',
+    "poster": '\n    <div class="sub"><a href="dfw-rail-poster.pdf" type="application/pdf">Poster: every rail station in 2100 (PDF, 60 × 42 in)</a></div>',
     "view": "setView([32.84, -97.03], 10)",
     "box": "const GEO_BOX = [-98.1, 32.2, -95.9, 33.6];   // lon/lat box addresses are searched in (the metroplex)",
     "kmlat": "Math.cos(32.8 * Math.PI / 180)",
@@ -140,6 +141,7 @@ def _site_text(html, site):
            (DFW_TEXT["h1"], f"<h1>{site['title']}</h1>"),
            (DFW_TEXT["sub"], site["sub"]),
            (DFW_TEXT["story"], f'<a class="sub" href="{site.get("back_href", "index.html")}" style="display:inline-block;margin-top:2px">&larr; {site.get("back_text", "Back")}</a>'),
+           (DFW_TEXT["poster"], ""),          # DFW's alone (tools/make_poster.py)
            (DFW_TEXT["view"], f"setView([{lat:.3f}, {lon:.3f}], {site.get('zoom', 10)})"),
            (DFW_TEXT["box"], f"const GEO_BOX = [{box[0]}, {box[1]}, {box[2]}, {box[3]}];   // lon/lat box addresses are searched in"),
            (DFW_TEXT["kmlat"], f"Math.cos({lat:.1f} * Math.PI / 180)"),
