@@ -663,3 +663,15 @@ DNT East, Beltline, Ross Avenue and Dallas Parkway. The fullest line is 96% full
   as a stop of that line (Woodhaven on the TRE). Names try more places, and interchanges left without one are tried again first.
 - Where there is no clear place, the name waits until you zoom in or point at the station. A merged interchange may show its
   first name alone ("Akard" for "Akard · Metro Center").
+
+## v2.17.5 — Diagram: waterways redrawn, line order fixed, a poster
+
+- Rivers are whole courses now, routed like lines of the diagram (`dfwt/waterways.py`): each crosses the default plan's tracks
+  that the real one crosses, in the same order, keeps clear of stations and ends in the river it joins. They used to be cut
+  into pieces wherever no station was near, with sawtooth bends. Reservoirs sit on their rivers; other lakes stand where the
+  tracks between them and the stations around them are the real ones. Lakes no longer touch each other.
+- Lines sharing a corridor keep their sides. They used to swap at many stations (Red and Orange at nearly every stop from
+  Plano to Mockingbird), because each stretch's order was read in the direction of its station numbering. No station moved.
+- `tools/make_poster.py` writes `docs/dfw-rail-poster.pdf`: the Rail diagram in 2100 at 60 x 42 inches with all 381 stations
+  named, downtown Dallas and downtown Fort Worth enlarged, and a key to the 24 lines. It reads the diagram from
+  `docs/map.html`, so run it after the page is redrawn.

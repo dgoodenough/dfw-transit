@@ -98,13 +98,12 @@ Method
 7. **Line ordering.** In each chain the lines get one order; permutations are
    improved by local search minimizing crossings at the junctions, measured
    geometrically from each line's port position.
-8. **Waterways**, stylized, not traced. Rivers ride the same cartogram flow
-   plus the smoothed displacement of nearby stations, are clipped to the
-   network's surroundings, simplified hard (Douglas-Peucker, RIVER_DP), snapped
-   to octilinear runs and given rounded corners (Chaikin): ribbons, not outlines.
-   A lake is placed by a local affine fit (geographic -> layout) at its centroid
-   and drawn as a soft ellipse with its area and principal axes (long axis on
-   one of the eight directions), shrunk to clear every station.
+8. **Waterways**, stylized, not traced (dfwt/waterways.py). Each river is one
+   continuous octilinear course with rounded corners, routed like a line of the
+   network: it crosses the default plan's tracks that the real one crosses, in
+   the same order, keeps clear of stations, and ends in the river it joins. A
+   reservoir is a stop on its river's way; other lakes stand where the tracks
+   between them and the stations around them are the real ones.
 
 Units: 1.0 = the minimum distance between station centres. y grows north here;
 the JSON for the page flips it (SVG y grows down).
@@ -121,7 +120,7 @@ import tempfile
 
 import numpy as np
 
-from . import config, geo
+from . import config, geo, waterways
 
 PRE = "#pre"          # paths key suffix: a rerouted line's routing before its reroute opens
 MIN_SP = 1.0          # minimum distance between station centres
@@ -136,11 +135,6 @@ CONNECTOR_MAX = 1.6   # a walk link this short (centre to centre) is drawn as a 
 W_XFER_S = 25.0       # walk-linked stations (transfers) are pulled this hard to sit side by side in _smooth,
 W_XFER = 4.0          # ... and in the least-squares relaxation (a stop-to-stop edge's length weighs W_LEN)
 LABEL_GROUP = 8.0     # same-named stations (ignoring a compass suffix) this close share one label when zoomed out
-LAKE_SCALE = 0.8      # lakes are drawn a little smaller than their local scale
-LAKE_ASPECT = 3.0     # a lake's blob is at most this elongated
-LAKE_CLEAR = 0.55     # and clears every station centre by this much
-LAKE_MIN = 0.3        # a blob narrower than this (half-width) is left out
-RIVER_DP = 1.6        # rivers are simplified this hard (layout units) before the octilinear snap
 PASS_KM = 0.12        # a line passing this close to another station is drawn through it
 SIGMA_KM = 0.8        # station density smoothing for the cartogram
 BACKGROUND = 0.10     # uniform density added (relative to the mean); smaller = stronger equalization
@@ -1461,22 +1455,30 @@ def _decompose(v, pref=None):
 
 # ---------------------------------------------------------------- line ordering
 def _order_lines(lay, X, chains):
-    """One order per chain; local search on crossings at junctions."""
-    chain_of = {}
+    """One order per chain, from its left to its right going along it; local search on crossings
+    at junctions. An edge's own order is to the left of a -> b, and which way that points
+    along the chain depends on how its stations are numbered: reversed where it points back."""
+    chain_of, along = {}, {}
     for ci, (nodes, es) in enumerate(chains):
         for k, e in enumerate(es):
-            chain_of[e] = ci
+            chain_of[e], along[e] = ci, lay.edges[e]["a"] == nodes[k]
     order = {ci: sorted(lay.edges[es[0]]["lines"], key=lambda l: (lay.modes.get(l) != "metro", l))
              for ci, (nodes, es) in enumerate(chains)}
     # passes: for each line, consecutive edge pairs at each node
     passes = collections.defaultdict(list)    # node -> [(line, e_in, e_out)]
-    for _, lid, ns in lay.seqs:
+    ours = set()                              # the default plan's: a crossing between two of them counts for three
+    for key, lid, ns in lay.seqs:
         for k in range(1, len(ns) - 1):
             e1 = lay.eidx[(min(ns[k - 1], ns[k]), max(ns[k - 1], ns[k]))]
             e2 = lay.eidx[(min(ns[k], ns[k + 1]), max(ns[k], ns[k + 1]))]
             passes[ns[k]].append((lid, e1, e2))
+            if key == lay.default:
+                ours.add((lid, e1, e2))
     for v in passes:
         passes[v] = sorted(set(passes[v]))
+
+    def on_edge(e):
+        return order[chain_of[e]] if along[e] else order[chain_of[e]][::-1]
 
     def port(v, e, lid):
         ed = lay.edges[e]
@@ -1489,7 +1491,7 @@ def _order_lines(lay, X, chains):
         u = u / (np.linalg.norm(u) + 1e-9)
         t = u if ed["a"] == v else -u          # the leg touching v, in canonical a->b orientation
         nr = np.array([-t[1], t[0]])           # offsets are to the left of a->b
-        lines = order[chain_of[e]]
+        lines = on_edge(e)
         off = (lines.index(lid) - (len(lines) - 1) / 2) * PITCH
         return X[v] + 0.8 * u + off * nr
 
@@ -1500,7 +1502,7 @@ def _order_lines(lay, X, chains):
         for i in range(len(segs)):
             for j in range(i + 1, len(segs)):
                 if ps[i][0] != ps[j][0] and _intersect(*segs[i], *segs[j]):
-                    c += 1
+                    c += 3 if ps[i] in ours and ps[j] in ours else 1
         return c
 
     junctions = collections.defaultdict(set)
@@ -1524,8 +1526,58 @@ def _order_lines(lay, X, chains):
             improved |= bestc < cur
         if not improved:
             break
+
+    # two lines on the wrong sides of each other over several chains: no one chain's order mends
+    # that, so try them the other way round along each stretch they share (one put next to the
+    # other, on its far side)
+    meets = collections.defaultdict(set)
+    for ci, (nodes, _) in enumerate(chains):
+        for v in (nodes[0], nodes[-1]):
+            meets[v].add(ci)
+    default = lambda ci: any(e in lay.prime for e in chains[ci][1])  # noqa: E731
+    pairs = collections.defaultdict(list)
+    for ci in sorted(order):
+        for p in itertools.combinations(sorted(order[ci]), 2):
+            pairs[p].append(ci)
+
+    def stretches(cs):
+        """The runs of chains among cs that follow one another, each at most 12 long."""
+        nxt = {c: sorted(x for v in junctions[c] for x in meets[v] if x in cs and x != c) for c in cs}
+        out = []
+        for c in sorted(cs):
+            run, seen = [c], {c}
+            out.append(tuple(run))
+            while len(run) < 12:
+                more = [x for x in nxt[run[-1]] if x not in seen and (len(run) == 1 or not junctions[x] & junctions[run[-1]] & junctions[run[-2]])]
+                if not more:
+                    break
+                run.append(more[0])
+                seen.add(more[0])
+                out.append(tuple(run))
+        return sorted({tuple(sorted(o)) for o in out}, key=lambda o: (-len(o), o))
+    for _ in range(4):
+        improved = False
+        for (l1, l2), cs in sorted(pairs.items(), key=lambda kv: (-sum(map(default, kv[1])), kv[0])):
+            for run in stretches(set(cs)):
+                vs = sorted({v for c in run for v in junctions[c]})
+                was, cur = {c: order[c] for c in run}, sum(crossings(v) for v in vs)
+                if not cur:
+                    continue
+                best, bestc = None, cur
+                for mover, other in ((l1, l2), (l2, l1)):
+                    for c in run:
+                        o = [x for x in was[c] if x != mover]
+                        k = o.index(other)
+                        order[c] = o[:k + 1] + [mover] + o[k + 1:] if was[c].index(mover) < was[c].index(other) else o[:k] + [mover] + o[k:]
+                    n = sum(crossings(v) for v in vs)
+                    if n < bestc:
+                        best, bestc = {c: order[c] for c in run}, n
+                order.update(best or was)
+                improved |= best is not None
+        if not improved:
+            break
     for e in range(len(lay.edges)):
-        lay.edges[e]["lines"] = order[chain_of[e]]
+        lay.edges[e]["lines"] = list(on_edge(e))
 
 
 def _intersect(p1, p2, p3, p4):
@@ -1537,49 +1589,6 @@ def _intersect(p1, p2, p3, p4):
 
 
 # ---------------------------------------------------------------- waterways
-def _dp(pts, tol):
-    if len(pts) < 3:
-        return pts
-    keep = [0, len(pts) - 1]
-    stack = [(0, len(pts) - 1)]
-    while stack:
-        a, b = stack.pop()
-        best, bi = -1, -1
-        for i in range(a + 1, b):
-            d, _ = _seg_dist(pts[i], pts[a], pts[b])
-            if d > best:
-                best, bi = d, i
-        if best > tol:
-            keep.append(bi)
-            stack += [(a, bi), (bi, b)]
-    return pts[sorted(keep)]
-
-
-def _chaikin(pts, it=2, closed=False):
-    for _ in range(it):
-        P = np.vstack([pts, pts[:1]]) if closed else pts
-        Q = 0.75 * P[:-1] + 0.25 * P[1:]
-        R = 0.25 * P[:-1] + 0.75 * P[1:]
-        mid = np.empty((2 * len(Q), 2))
-        mid[0::2], mid[1::2] = Q, R
-        pts = mid if closed else np.vstack([P[:1], mid, P[-1:]])
-    return pts
-
-
-def _octi_path(pts):
-    """Snap a simplified polyline towards octilinear runs (each leg -> <= 2 octilinear legs)."""
-    out = [pts[0]]
-    for p in pts[1:]:
-        v = p - out[-1]
-        if np.linalg.norm(v) < 1e-9:
-            continue
-        (i, al), (j, be) = _decompose(v)
-        if al > 1e-6 and be > 1e-6:
-            out.append(out[-1] + DIRS[i] * al if al >= be else out[-1] + DIRS[j] * be)
-        out.append(p)
-    return np.array(out)
-
-
 def _water_path():
     return config.path("data", "waterways.geojson") if WATERWAYS is None else WATERWAYS
 
@@ -1621,71 +1630,14 @@ def _local_affine(G, X, q, sigma_km=8.0):
 
 
 def _water(lay, A, X, water, warped):
-    """Rivers follow the warp (clipped to the network's neighbourhood);
-    lakes keep their shape under a local affine fit, so they read as blobs of
-    sensible size even where the warp squeezes empty country."""
-    G = np.array([nd["geo"] for nd in lay.nodes])
-    k = 0
-    for name, kind, area, rings in water:
-        for ring in rings:
-            Y = _carry(A, X, warped[k])
-            k += 1
-            near = np.sqrt(((Y[:, None, :] - X[None, :, :]) ** 2).sum(-1)).min(1)
-            if kind == "river":
-                runs, cur = [], []
-                for p, ok in zip(Y, near < 3.5):
-                    if ok:
-                        cur.append(p)
-                    elif cur:
-                        runs.append(cur)
-                        cur = []
-                if cur:
-                    runs.append(cur)
-                for r in runs:
-                    if len(r) < 3:
-                        continue
-                    R = _dp(np.array(r), RIVER_DP)
-                    if np.linalg.norm(np.diff(R, axis=0), axis=1).sum() < 1.5:   # a stub: leave it out
-                        continue
-                    lay.water["rivers"].append({"name": name, "pts": _chaikin(_octi_path(R), 2)})
-            else:
-                c = ring.mean(0)
-                Yc = _carry(A, X, warped[k - 1].mean(0, keepdims=True))[0]
-                if np.sqrt(((X - Yc) ** 2).sum(1)).min() > 6:
-                    continue
-                Z = _local_affine(G, X, c)(ring)
-                Z = (Z - Z.mean(0)) * LAKE_SCALE + Yc
-                pts = _lake_blob(Z, X)
-                if pts is not None:
-                    lay.water["lakes"].append({"name": name, "area": area, "pts": pts})
-
-
-def _lake_blob(Z, X):
-    """A lake outline generalized to a soft ellipse: the outline's area and principal axes
-    (aspect at most LAKE_ASPECT), its long axis on the nearest of the eight directions,
-    shrunk until it clears every station by LAKE_CLEAR; None when that leaves too little."""
-    P = np.vstack([Z, Z[:1]])
-    cross = P[:-1, 0] * P[1:, 1] - P[1:, 0] * P[:-1, 1]
-    area = abs(cross.sum()) / 2
-    if area < 1e-6:
-        return None
-    seg = np.linalg.norm(np.diff(P, axis=0), axis=1)          # second moments of the outline,
-    mid = (P[:-1] + P[1:]) / 2                                # sampled evenly along it
-    c = (mid * seg[:, None]).sum(0) / seg.sum()
-    C = ((mid - c).T * seg) @ (mid - c) / seg.sum()
-    w, V = np.linalg.eigh(C)
-    ratio = min(LAKE_ASPECT, math.sqrt(max(w[1], 1e-12) / max(w[0], 1e-12)))
-    th = round(math.atan2(V[1, 1], V[0, 1]) / (math.pi / 4)) * math.pi / 4
-    a, b = math.sqrt(area / math.pi * ratio), math.sqrt(area / math.pi / ratio)
-    u, n = np.array([math.cos(th), math.sin(th)]), np.array([-math.sin(th), math.cos(th)])
-    L = np.stack([(X - c) @ u, (X - c) @ n], 1)
-    s = 1.0
-    while s * b >= LAKE_MIN and (((L[:, 0] / (s * a + LAKE_CLEAR)) ** 2 + (L[:, 1] / (s * b + LAKE_CLEAR)) ** 2) < 1).any():
-        s *= 0.92
-    if s * b < LAKE_MIN:
-        return None
-    t = np.linspace(0, 2 * math.pi, 40, endpoint=False)
-    return c + np.outer(s * a * np.cos(t), u) + np.outer(s * b * np.sin(t), n)
+    """The rivers and lakes of the finished drawing (dfwt/waterways.py)."""
+    if not water:
+        return
+    moved = [_carry(A, X, w) for w in warped]
+    rivers, lakes = waterways.place(np.array([nd["geo"] for nd in lay.nodes]), X, lay.edges,
+                                    [edge_polyline(lay, e) for e in range(len(lay.edges))], lay.prime, water, moved)
+    lay.water["rivers"] += rivers
+    lay.water["lakes"] += lakes
 
 
 # ---------------------------------------------------------------- driver
@@ -2684,7 +2636,7 @@ def _cache_key(nets):
     """A digest of everything a layout depends on: the code, the waterways and every
     scenario's stations, stop sequences, segment geometry and transfers."""
     h = hashlib.sha256()
-    for path in (__file__, _water_path()):
+    for path in (__file__, waterways.__file__, _water_path()):
         if os.path.exists(path):
             with open(path, "rb") as f:
                 h.update(f.read())
